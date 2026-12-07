@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Socket KNN - Sistem Deteksi Dini Kebakaran Listrik</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase Realtime Database SDK (Compat v10 CDN untuk kemudahan hosting statis GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes dangerPulse {
+      0%, 100% {
+        background-color: rgba(220, 38, 38, 0.95);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      }
+      50% {
+        background-color: rgba(153, 27, 27, 0.98);
+        box-shadow: 0 0 24px 4px rgba(239, 68, 68, 0.55);
+      }
+    }
+    .animate-danger-blink {
+      animation: dangerPulse 1s infinite ease-in-out;
+    }
+    @keyframes slideInRight {
+      from {
+        transform: translateX(110%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    .toast-enter {
+      animation: slideInRight 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-sky-500/30">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Dashboard Inti Skripsi • Metode KNN
+            </span>
+            <span id="connection-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Simulasi Offline Aktif
+            </span>
+          </div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-snug mt-1">
+            Rancang Bangun Stopkontak Otomatis (Smart Socket) Berbasis Mikrokontroler dengan Dashboard Web Sebagai Sistem Deteksi Dini Kebakaran Listrik Menggunakan Metode K-Nearest Neighbors (KNN)
+          </h1>
+        </div>
+      </div>
+
+      <!-- Mode Switch & Firebase Config Button -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <button id="btn-mode-sim" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow">
+            Mode Simulasi Offline
+          </button>
+          <button id="btn-mode-live" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            Mode Live Firebase
+          </button>
+        </div>
+
+        <button id="btn-open-fb-modal" type="button" title="Pengaturan Firebase Config"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Firebase Config</span>
+        </button>
+
+        <button id="btn-mute-alarm" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors">
+          <span id="alarm-icon">🔊</span>
+          <span id="alarm-label">Alarm Aktif</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- BANNER DARURAT AUTO CUT-OFF (Muncul saat status_relay == "AUTO_CUTOFF" && steker_tercolok == true) -->
+    <section id="emergency-banner" class="hidden rounded-2xl border-2 border-red-400 bg-red-600/95 p-5 shadow-2xl animate-danger-blink">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="p-3 rounded-xl bg-white/15 text-white shrink-0">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-widest text-red-100">
+              SISTEM PROTEKSI KEBAKARAN AKTIF • TERKUNCI TANPA TOMBOL RESET
+            </div>
+            <p class="text-base sm:text-lg font-extrabold text-white mt-1">
+              BAHAYA TERDETEKSI: Arus diputus otomatis! Cabut steker perangkat dari stopkontak untuk memulihkan sistem secara otomatis.
+            </p>
+            <p class="text-xs text-red-100 mt-1">
+              Tombol ON dinonaktifkan selama Sensor IR masih mendeteksi steker tercolok (<code class="font-mono bg-black/25 px-1.5 py-0.5 rounded">steker_tercolok = true</code>).
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0 flex items-center gap-2 bg-black/30 px-4 py-2.5 rounded-xl border border-white/20">
+          <span class="w-3 h-3 rounded-full bg-white animate-ping"></span>
+          <span class="text-xs font-bold tracking-wider uppercase text-white">Menunggu Steker Dicabut</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FITUR INTI SKRIPSI (FOKUS UTAMA ATAS)                                 -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. PANEL STATUS STOPKONTAK, SENSOR IR, & KONTROL RELAY -->
+    <section aria-label="Status Stopkontak dan Sensor IR" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Kartu Status Sensor IR -->
+      <div class="lg:col-span-4 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Fisik Sensor IR</span>
+          <span class="text-[11px] font-mono text-slate-500">steker_tercolok</span>
+        </div>
+
+        <div id="ir-status-box" class="my-4 p-4 rounded-xl border flex items-center gap-3.5 transition-all">
+          <div id="ir-icon-wrap" class="p-2.5 rounded-lg shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v6m-4-6v6m8-6v6M6 8h12v4a6 6 0 01-6 6v4" />
+            </svg>
+          </div>
+          <div>
+            <div id="ir-status-text" class="text-base font-extrabold tracking-wide">STEKER TERCOLOK</div>
+            <div id="ir-status-sub" class="text-xs opacity-85 mt-0.5">Sensor IR mendeteksi perangkat terpasang.</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+          <span>Auto-Recovery</span>
+          <span class="font-medium text-emerald-400">Aktif (Cabut Steker = Pulih Otomatis)</span>
+        </div>
+      </div>
+
+      <!-- Kartu Status Relay & Kontrol Manual (Tanpa Tombol Reset) -->
+      <div class="lg:col-span-8 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Relay Stopkontak & Pengaman Otomatis</span>
+            <div class="text-[11px] text-slate-500 mt-0.5 font-mono">
+              Node: /stopkontak • terkunci_bahaya: <span id="lock-state-label" class="text-slate-300">false</span>
+            </div>
+          </div>
+          <span id="last-update-label" class="text-xs font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/80">
+            Update: --:--:--
+          </span>
+        </div>
+
+        <div class="my-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <!-- Indikator Relay -->
+          <div id="relay-status-box" class="md:col-span-7 p-4 rounded-xl border flex items-center gap-3.5 transition-all">
+            <div id="relay-dot" class="w-4 h-4 rounded-full shrink-0"></div>
+            <div>
+              <div id="relay-status-text" class="text-base sm:text-lg font-extrabold tracking-wide">
+                AKTIF / ON (SIAP DIGUNAKAN)
+              </div>
+              <div id="relay-status-sub" class="text-xs opacity-90 mt-0.5">
+                Aliran listrik menyala normal.
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Kontrol ON / OFF (TANPA Tombol Reset) -->
+          <div class="md:col-span-5 flex items-center gap-2.5">
+            <button id="btn-relay-on" type="button"
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+              </svg>
+              <span>NYALAKAN (ON)</span>
+            </button>
+
+            <button id="btn-relay-off" type="button"
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 text-white border border-slate-600 disabled:opacity-40 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+              </svg>
+              <span>MATIKAN (OFF)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+          <span>Aturan Keamanan: Saat <code class="text-red-400 font-mono">AUTO_CUTOFF</code>, listrik tetap terkunci mati hingga steker dicabut.</span>
+          <span id="warning-status-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
+            ⚠️ Peringatan Waspada: Anomali Terdeteksi (Relay Tetap Menyala)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MONITORING 4 PARAMETER KELISTRIKAN REAL-TIME (TANPA SENSOR SUHU) -->
+    <section aria-label="Monitoring 4 Parameter Kelistrikan Real-Time">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          Monitoring 4 Parameter Kelistrikan Real-Time
+        </h2>
+        <span class="text-xs text-slate-500">Tanpa Sensor Suhu • Input Fitur KNN: I, V, cos φ</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Arus -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            <span>Arus Listrik (I)</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 font-mono">Ampere</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="val-arus" class="text-3xl font-bold font-mono text-white">0.00</span>
+            <span class="text-sm font-semibold text-slate-400">A</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-arus" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #1 • Batas nominal &lt; 10 A</p>
+        </div>
+
+        <!-- Tegangan -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            <span>Tegangan (V)</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-mono">Volt</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="val-tegangan" class="text-3xl font-bold font-mono text-white">220.0</span>
+            <span class="text-sm font-semibold text-slate-400">V</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-tegangan" class="h-full bg-indigo-500 transition-all duration-300" style="width: 85%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #2 • Nominal PLN 220 V</p>
+        </div>
+
+        <!-- Daya Aktif -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            <span>Daya Aktif (P)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Watt</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="val-daya" class="text-3xl font-bold font-mono text-white">0.0</span>
+            <span class="text-sm font-semibold text-slate-400">W</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-daya" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Daya Nyata = V × I × cos φ</p>
+        </div>
+
+        <!-- Faktor Daya -->
+        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+            <span>Faktor Daya (cos φ)</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono">PF</span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="val-pf" class="text-3xl font-bold font-mono text-white">1.00</span>
+            <span class="text-sm font-semibold text-slate-400">cos φ</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div id="bar-pf" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #3 • Ideal 0.85 – 1.00</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MESIN UTAMA: KLASIFIKASI KNN, SKOR RISIKO KEBAKARAN, & GRAFIK REAL-TIME -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Kartu Evaluasi Model KNN & Risiko Kebakaran -->
+      <div class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Evaluasi Model KNN & Risiko Kebakaran</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Euclidean Distance + Min-Max Scaling (I, V, PF)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="select-k" class="text-xs font-semibold text-slate-300">Nilai K:</label>
+            <select id="select-k"
+              class="bg-slate-800 border border-slate-700 text-white text-xs font-mono font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="3">K = 3</option>
+              <option value="5" selected>K = 5</option>
+              <option value="7">K = 7</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kelas Prediksi Utama -->
+        <div id="knn-class-box" class="p-4 rounded-xl border transition-all">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider opacity-80">Kelas Prediksi KNN</span>
+            <span id="knn-lock-badge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-red-950/70 text-red-200 border border-red-400/40">
+              Terkunci Saat Kejadian
+            </span>
+          </div>
+          <div id="knn-class-name" class="text-xl font-extrabold mt-1">Normal (Aman)</div>
+          <p id="knn-class-desc" class="text-xs opacity-90 mt-1">Parameter listrik stabil, relay tetap menyala.</p>
+        </div>
+
+        <!-- Skor Risiko Kebakaran (0% - 100%) -->
+        <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Skor Risiko Kebakaran</span>
+            <span id="knn-risk-score" class="text-2xl font-extrabold font-mono text-emerald-400">0%</span>
+          </div>
+          <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden p-0.5">
+            <div id="knn-risk-bar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width: 4%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1.5">
+            <span>0% (Aman)</span>
+            <span>50% (Waspada)</span>
+            <span>100% (Bahaya)</span>
+          </div>
+        </div>
+
+        <!-- Detail Metrik KNN -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
+            <div class="text-[11px] text-slate-400">Keyakinan (Confidence)</div>
+            <div id="knn-confidence" class="text-lg font-bold font-mono text-sky-400 mt-0.5">100%</div>
+          </div>
+          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
+            <div class="text-[11px] text-slate-400">Jarak Tetangga Terdekat</div>
+            <div id="knn-nearest-dist" class="text-lg font-bold font-mono text-indigo-400 mt-0.5">0.000</div>
+          </div>
+          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
+            <div class="text-[11px] text-slate-400">Total Sampel Latih</div>
+            <div id="knn-sample-count" class="text-lg font-bold font-mono text-emerald-400 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Voting K Tetangga -->
+        <div class="text-xs text-slate-400 bg-slate-800/40 rounded-xl px-3.5 py-2.5 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <span>Distribusi Voting K-Tetangga:</span>
+          <span id="knn-vote-breakdown" class="font-mono text-slate-200">Normal: 5 | Waspada: 0 | Bahaya: 0</span>
+        </div>
+      </div>
+
+      <!-- Grafik Real-Time (Chart.js: Arus & Tegangan) -->
+      <div class="lg:col-span-7 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Grafik Real-Time Arus (A) & Tegangan (V)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Pemantauan fluktuasi beban dan penurunan tegangan (voltage drop) secara langsung</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5 text-sky-400 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Arus (A)
+            </span>
+            <span class="flex items-center gap-1.5 text-indigo-400 font-medium">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Tegangan (V)
+            </span>
+          </div>
+        </div>
+        <div class="relative flex-1 min-h-[280px]">
+          <canvas id="realtime-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PANEL SIMULASI PENGUJIAN INTERAKTIF & FORM ONLINE LEARNING -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Panel Simulasi Pengujian Interaktif -->
+      <div class="lg:col-span-6 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Panel Simulasi Pengujian Interaktif</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Untuk demonstrasi pengujian sidang skripsi & validasi auto-recovery</p>
+          </div>
+          <span id="sim-lock-hint" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+            Siap Uji
+          </span>
+        </div>
+
+        <!-- Toggle Sensor IR (Colok / Cabut Steker) -->
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-white">Simulasi Sensor IR (Colok / Cabut Steker)</div>
+            <div class="text-xs text-slate-400 mt-0.5">
+              Saat kondisi <span class="text-red-400 font-semibold">AUTO_CUTOFF</span>, klik tombol ini untuk mencabut steker dan lihat pemulihan otomatis ke <span class="text-emerald-400 font-semibold">ON</span>.
+            </div>
+          </div>
+          <button id="btn-sim-ir-toggle" type="button"
+            class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow">
+            Cabut Steker (IR = false)
+          </button>
+        </div>
+
+        <!-- 3 Tombol Simulasi Beban -->
+        <div>
+          <div class="text-xs font-semibold text-slate-300 mb-2.5">Skenario Uji Beban Listrik:</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="btn-sim-normal" type="button"
+              class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition-all">
+              <div class="text-xs font-bold text-emerald-300">1. Beban Normal</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈220V • I≈2.5A • PF≈0.95</div>
+            </button>
+
+            <button id="btn-sim-waspada" type="button"
+              class="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-left transition-all">
+              <div class="text-xs font-bold text-amber-300">2. Steker Longgar [Waspada]</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈194V • I≈5.4A • PF≈0.67</div>
+            </button>
+
+            <button id="btn-sim-bahaya" type="button"
+              class="p-3 rounded-xl border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-left transition-all">
+              <div class="text-xs font-bold text-red-300">3. Overload / Arc Fault [Bahaya]</div>
+              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈181V • I≈13.6A • PF≈0.47</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Online Learning (localStorage) -->
+      <div class="lg:col-span-6 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Online Learning Dataset KNN</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Tambahkan sampel latih baru (tersimpan permanen di <code class="font-mono text-sky-400">localStorage</code>)</p>
+          </div>
+          <button id="btn-reset-dataset" type="button"
+            class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+            Reset Dataset Default
+          </button>
+        </div>
+
+        <form id="form-online-learning" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="ol-arus" class="block text-[11px] font-semibold text-slate-400 mb-1">Arus (A)</label>
+            <input id="ol-arus" type="number" step="0.01" min="0" max="50" required placeholder="cth: 12.5"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="ol-tegangan" class="block text-[11px] font-semibold text-slate-400 mb-1">Tegangan (V)</label>
+            <input id="ol-tegangan" type="number" step="0.1" min="0" max="300" required placeholder="cth: 188.0"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="ol-pf" class="block text-[11px] font-semibold text-slate-400 mb-1">Faktor Daya (PF)</label>
+            <input id="ol-pf" type="number" step="0.01" min="0" max="1" required placeholder="cth: 0.52"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="ol-label" class="block text-[11px] font-semibold text-slate-400 mb-1">Label Kelas</label>
+            <select id="ol-label"
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Normal">Normal (Aman)</option>
+              <option value="Waspada">Waspada</option>
+              <option value="Bahaya Kebakaran">Bahaya Kebakaran</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button type="button" id="btn-fill-current"
+              class="text-xs text-sky-400 hover:text-sky-300 underline underline-offset-2">
+              Isi dari pembacaan sensor saat ini
+            </button>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors shadow">
+              + Simpan Sampel ke Dataset KNN
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. TABEL LOG RIWAYAT ANOMALI, AUTO CUT-OFF, & AUTO-RECOVERY + EXPORT CSV -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-white uppercase tracking-wider">
+            Log Riwayat Anomali, Auto Cut-Off, & Auto-Recovery
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Rekam jejak kejadian sistem untuk lampiran hasil pengujian Bab 4 skripsi</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-logs" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+            Bersihkan Log
+          </button>
+          <button id="btn-export-csv" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export ke CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+              <th class="py-3 px-3.5 font-semibold">Timestamp</th>
+              <th class="py-3 px-3.5 font-semibold">Sensor IR</th>
+              <th class="py-3 px-3.5 font-semibold">Arus (A)</th>
+              <th class="py-3 px-3.5 font-semibold">Tegangan (V)</th>
+              <th class="py-3 px-3.5 font-semibold">PF</th>
+              <th class="py-3 px-3.5 font-semibold">Hasil KNN</th>
+              <th class="py-3 px-3.5 font-semibold">Skor Risiko</th>
+              <th class="py-3 px-3.5 font-semibold">Tindakan Sistem</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body" class="divide-y divide-slate-800/80 bg-slate-900/50">
+            <tr>
+              <td colspan="8" class="py-6 text-center text-slate-500">Belum ada riwayat anomali atau perpindahan status.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FITUR PENDUKUNG MONITORING (PANEL BAWAH - EKSTRAPOLASI & KALKULASI BIAYA) -->
+    <!-- ===================================================================== -->
+    <section aria-label="Panel Pendukung Monitoring" class="pt-4 border-t border-slate-800/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+            Panel Pendukung Monitoring
+          </span>
+          <h2 class="text-base font-bold text-slate-200 mt-1">
+            Estimasi Biaya Listrik & Proyeksi Tren Daya
+          </h2>
+        </div>
+        <span class="text-xs text-slate-500">Perhitungan Analitik Sederhana (Non-Klasifikasi)</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Estimasi Biaya Listrik (Rupiah) -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Estimasi Biaya Listrik (Rupiah)</h3>
+              <p class="text-xs text-slate-400">Kalkulasi beban aktif harian & proyeksi tagihan bulanan</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="input-tarif-pln" class="text-xs text-slate-400">Tarif PLN (Rp/kWh):</label>
+              <input id="input-tarif-pln" type="number" min="100" step="1" value="1445"
+                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Estimasi Energi / Hari</div>
+              <div id="est-kwh-hari" class="text-xl font-bold font-mono text-sky-400 mt-1">0.00 kWh</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Estimasi Energi / Bulan</div>
+              <div id="est-kwh-bulan" class="text-xl font-bold font-mono text-indigo-400 mt-1">0.00 kWh</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Estimasi Tagihan / Bulan</div>
+              <div id="est-biaya-bulan" class="text-xl font-bold font-mono text-emerald-400 mt-1">Rp 0</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            *Dihitung secara proporsional dari daya aktif terukur saat ini (diasumsikan pemakaian konstan 24 jam/hari × 30 hari).
+          </p>
+        </div>
+
+        <!-- Proyeksi Tren Daya (Ekstrapolasi Sederhana) -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Proyeksi Tren Daya (Ekstrapolasi Sederhana)</h3>
+              <p class="text-xs text-slate-400">Berdasarkan rata-rata laju perubahan daya terakhir</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="input-batas-daya" class="text-xs text-slate-400">Batas Aman (W):</label>
+              <input id="input-batas-daya" type="number" min="100" step="50" value="2200"
+                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Proyeksi +5 Menit</div>
+              <div id="trend-5m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
+              <div id="trend-5m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Proyeksi +15 Menit</div>
+              <div id="trend-15m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
+              <div id="trend-15m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+              <div class="text-[11px] text-slate-400">Proyeksi +30 Menit</div>
+              <div id="trend-30m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
+              <div id="trend-30m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>Laju Perubahan Daya: <span id="trend-rate" class="font-mono text-slate-300">0.0 W/menit</span></span>
+            <span>Batas Aman Referensi: <span id="trend-limit-display" class="font-mono text-slate-300">2200 W</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Konfigurasi Firebase -->
+  <div id="fb-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">Konfigurasi Firebase Realtime Database</h3>
+        <button id="btn-close-fb-modal" type="button" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Anda dapat mengisi konfigurasi langsung di objek <code class="font-mono text-sky-400">firebaseConfig</code> pada kode <code class="font-mono">index.html</code>, atau tempelkan parameter proyek Firebase Anda di bawah ini (disimpan ke <code class="font-mono">localStorage</code>). Node target: <code class="font-mono text-emerald-400">/stopkontak</code>.
+      </p>
+      <form id="form-fb-config" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Database URL (databaseURL)</label>
+          <input id="fb-databaseURL" type="text" placeholder="https://nama-proyek-default-rtdb.firebaseio.com"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">API Key (apiKey)</label>
+            <input id="fb-apiKey" type="text" placeholder="AIzaSy..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Project ID (projectId)</label>
+            <input id="fb-projectId" type="text" placeholder="smart-socket-knn"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Auth Domain (authDomain)</label>
+          <input id="fb-authDomain" type="text" placeholder="smart-socket-knn.firebaseapp.com"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-fb-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+            Simpan & Hubungkan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ES6: FIREBASE, KNN ENGINE, AUTO CUT-OFF / RECOVERY, UI     -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================================
+      // 1. KONFIGURASI FIREBASE REALTIME DATABASE (ISI SESUAI PROYEK ANDA)
+      // =====================================================================
+      const defaultFirebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+      };
+
+      const STORAGE_KEYS = {
+        DATASET: 'smart_socket_knn_dataset_v1',
+        FB_CONFIG: 'smart_socket_fb_config_v1',
+        LOGS: 'smart_socket_event_logs_v1'
+      };
+
+      // =====================================================================
+      // 2. DATASET LATIH DEFAULT KNN (3 FITUR: arus, tegangan, pf)
+      //    Kelas: "Normal", "Waspada", "Bahaya Kebakaran"
+      // =====================================================================
+      const DEFAULT_DATASET = [
+        // Kelas 1: Normal (Aman) - termasuk kondisi idle (0A) dan beban normal stabil
+        { arus: 0.00, tegangan: 220.0, pf: 1.00, label: 'Normal' },
+        { arus: 0.15, tegangan: 221.2, pf: 0.98, label: 'Normal' },
+        { arus: 0.85, tegangan: 220.5, pf: 0.96, label: 'Normal' },
+        { arus: 1.50, tegangan: 219.8, pf: 0.95, label: 'Normal' },
+        { arus: 2.30, tegangan: 220.1, pf: 0.94, label: 'Normal' },
+        { arus: 3.10, tegangan: 218.5, pf: 0.93, label: 'Normal' },
+        { arus: 4.20, tegangan: 217.9, pf: 0.92, label: 'Normal' },
+        { arus: 5.50, tegangan: 216.8, pf: 0.90, label: 'Normal' },
+        { arus: 6.40, tegangan: 215.5, pf: 0.89, label: 'Normal' },
+        { arus: 7.20, tegangan: 215.0, pf: 0.88, label: 'Normal' },
+
+        // Kelas 2: Waspada (Anomali / Steker Longgar) - voltage drop & fluktuasi PF/arus
+        { arus: 3.80, tegangan: 198.5, pf: 0.72, label: 'Waspada' },
+        { arus: 4.50, tegangan: 196.0, pf: 0.69, label: 'Waspada' },
+        { arus: 5.20, tegangan: 194.2, pf: 0.67, label: 'Waspada' },
+        { arus: 5.80, tegangan: 192.8, pf: 0.65, label: 'Waspada' },
+        { arus: 6.30, tegangan: 195.4, pf: 0.68, label: 'Waspada' },
+        { arus: 4.90, tegangan: 201.0, pf: 0.71, label: 'Waspada' },
+        { arus: 7.10, tegangan: 197.0, pf: 0.64, label: 'Waspada' },
+        { arus: 6.80, tegangan: 190.5, pf: 0.62, label: 'Waspada' },
+        { arus: 5.40, tegangan: 193.5, pf: 0.66, label: 'Waspada' },
+
+        // Kelas 3: Bahaya Kebakaran (Overload / Arc Fault) - lonjakan arus ekstrem / kombinasi parah
+        { arus: 11.20, tegangan: 189.0, pf: 0.55, label: 'Bahaya Kebakaran' },
+        { arus: 12.40, tegangan: 185.5, pf: 0.50, label: 'Bahaya Kebakaran' },
+        { arus: 13.50, tegangan: 182.0, pf: 0.48, label: 'Bahaya Kebakaran' },
+        { arus: 14.80, tegangan: 179.0, pf: 0.44, label: 'Bahaya Kebakaran' },
+        { arus: 16.00, tegangan: 176.5, pf: 0.41, label: 'Bahaya Kebakaran' },
+        { arus: 13.80, tegangan: 181.2, pf: 0.46, label: 'Bahaya Kebakaran' },
+        { arus: 12.90, tegangan: 204.0, pf: 0.52, label: 'Bahaya Kebakaran' },
+        { arus: 15.20, tegangan: 208.0, pf: 0.58, label: 'Bahaya Kebakaran' },
+        { arus: 10.60, tegangan: 180.5, pf: 0.45, label: 'Bahaya Kebakaran' }
+      ];
+
+      // =====================================================================
+      // 3. STATE APLIKASI
+      // =====================================================================
+      const state = {
+        mode: 'SIMULATION', // 'SIMULATION' | 'FIREBASE'
+        kValue: 5,
+        alarmMuted: false,
+        dataset: loadDataset(),
+        logs: loadLogs(),
+
+        // Struktur persis node tunggal /stopkontak
+        stopkontak: {
+          tegangan: 220.4,
+          arus: 2.45,
+          daya: 513.0,
+          pf: 0.95,
+          steker_tercolok: true,
+          terkunci_bahaya: false,
+          status_relay: 'ON' // "ON" | "OFF" | "AUTO_CUTOFF"
+        },
+
+        // Profil simulasi beban aktif saat di Mode Simulasi
+        simProfile: 'normal', // 'normal' | 'waspada' | 'bahaya'
+
+        // Menyimpan hasil KNN terakhir (dan snapshot saat terkunci bahaya)
+        lastKnn: null,
+        lockedKnnSnapshot: null,
+        previousPlugState: true,
+        previousClass: 'Normal',
+
+        // Riwayat daya untuk Ekstrapolasi Tren Daya
+        powerHistory: [], // { ts: number, daya: number }
+
+        // Firebase instances
+        fbApp: null,
+        fbRef: null,
+        fbListenerActive: false
+      };
+
+      // =====================================================================
+      // 4. WEB AUDIO API ALARM (EFEK SUARA BAHAYA KEBAKARAN)
+      // =====================================================================
+      let audioCtx = null;
+      let alarmTimer = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      // Unlock AudioContext on first user interaction
+      document.addEventListener('click', ensureAudioContext, { passive: true });
+
+      function playBeepTone(freq = 920, duration = 0.18) {
+        if (state.alarmMuted) return;
+        ensureAudioContext();
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {
+          // Abaikan jika browser membatasi audio sebelum interaksi
+        }
+      }
+
+      function startAlarmLoop() {
+        if (alarmTimer) return;
+        playBeepTone(960, 0.2);
+        alarmTimer = setInterval(() => {
+          if (state.stopkontak.status_relay === 'AUTO_CUTOFF' && state.stopkontak.steker_tercolok) {
+            playBeepTone(960, 0.18);
+            setTimeout(() => playBeepTone(740, 0.18), 220);
+          } else {
+            stopAlarmLoop();
+          }
+        }, 900);
+      }
+
+      function stopAlarmLoop() {
+        if (alarmTimer) {
+          clearInterval(alarmTimer);
+          alarmTimer = null;
+        }
+      }
+
+      // =====================================================================
+      // 5. ALGORITMA K-NEAREST NEIGHBORS (KNN) + MIN-MAX SCALING
+      // =====================================================================
+      function classifyKNN(arus, tegangan, pf, k = 5) {
+        const data = state.dataset;
+        if (!data || data.length === 0) {
+          return {
+            predictedClass: 'Normal',
+            confidence: 100,
+            nearestDistance: 0,
+            riskScore: 0,
+            votes: { Normal: 0, Waspada: 0, 'Bahaya Kebakaran': 0 },
+            totalSamples: 0
+          };
+        }
+
+        // Hitung min & max setiap fitur (Arus, Tegangan, PF) termasuk titik uji agar skala [0, 1] valid
+        let minI = arus, maxI = arus;
+        let minV = tegangan, maxV = tegangan;
+        let minPF = pf, maxPF = pf;
+
+        for (const s of data) {
+          if (s.arus < minI) minI = s.arus;
+          if (s.arus > maxI) maxI = s.arus;
+          if (s.tegangan < minV) minV = s.tegangan;
+          if (s.tegangan > maxV) maxV = s.tegangan;
+          if (s.pf < minPF) minPF = s.pf;
+          if (s.pf > maxPF) maxPF = s.pf;
+        }
+
+        const rangeI = (maxI - minI) || 1;
+        const rangeV = (maxV - minV) || 1;
+        const rangePF = (maxPF - minPF) || 1;
+
+        const normTestI = (arus - minI) / rangeI;
+        const normTestV = (tegangan - minV) / rangeV;
+        const normTestPF = (pf - minPF) / rangePF;
+
+        // Hitung Euclidean Distance terhadap semua sampel latih
+        const distances = data.map((sample) => {
+          const nI = (sample.arus - minI) / rangeI;
+          const nV = (sample.tegangan - minV) / rangeV;
+          const nPF = (sample.pf - minPF) / rangePF;
+
+          const dist = Math.sqrt(
+            Math.pow(normTestI - nI, 2) +
+            Math.pow(normTestV - nV, 2) +
+            Math.pow(normTestPF - nPF, 2)
+          );
+
+          return { label: sample.label, dist };
+        });
+
+        // Urutkan dari jarak terdekat ke terjauh
+        distances.sort((a, b) => a.dist - b.dist);
+
+        const effectiveK = Math.min(k, distances.length);
+        const kNeighbors = distances.slice(0, effectiveK);
+
+        const votes = { Normal: 0, Waspada: 0, 'Bahaya Kebakaran': 0 };
+        const weightedVotes = { Normal: 0, Waspada: 0, 'Bahaya Kebakaran': 0 };
+
+        for (const n of kNeighbors) {
+          votes[n.label] = (votes[n.label] || 0) + 1;
+          // Pembobotan terbalik terhadap jarak untuk tie-breaking & skor risiko
+          weightedVotes[n.label] = (weightedVotes[n.label] || 0) + 1 / (n.dist + 0.001);
+        }
+
+        // Tentukan kelas pemenang (mayoritas voting, tie-break dengan weightedVotes)
+        let predictedClass = 'Normal';
+        let bestCount = -1;
+        let bestWeight = -1;
+
+        for (const cls of ['Bahaya Kebakaran', 'Waspada', 'Normal']) {
+          const count = votes[cls] || 0;
+          const weight = weightedVotes[cls] || 0;
+          if (count > bestCount || (count === bestCount && weight > bestWeight)) {
+            bestCount = count;
+            bestWeight = weight;
+            predictedClass = cls;
+          }
+        }
+
+        const confidence = Math.round((votes[predictedClass] / effectiveK) * 100);
+        const nearestDistance = kNeighbors[0] ? kNeighbors[0].dist : 0;
+
+        // Skor Risiko Kebakaran (0% - 100%) berdasarkan proporsi tertimbang tetangga Waspada (50%) & Bahaya (100%)
+        const totalWeight = weightedVotes.Normal + weightedVotes.Waspada + weightedVotes['Bahaya Kebakaran'];
+        let riskScore = 0;
+        if (totalWeight > 0) {
+          riskScore = Math.round(
+            ((weightedVotes.Waspada * 0.5 + weightedVotes['Bahaya Kebakaran'] * 1.0) / totalWeight) * 100
+          );
+        }
+        riskScore = Math.max(0, Math.min(100, riskScore));
+
+        return {
+          predictedClass,
+          confidence,
+          nearestDistance,
+          riskScore,
+          votes,
+          totalSamples: data.length
+        };
+      }
+
+      // =====================================================================
+      // 6. LOGIKA KEAMANAN OTOMATIS (AUTO CUT-OFF & AUTO-RECOVERY TANPA RESET)
+      // =====================================================================
+      function evaluateSafetyAndSync() {
+        const s = state.stopkontak;
+
+        // A. CEK AUTO-RECOVERY TERLEBIH DAHULU:
+        // Begitu steker_tercolok berubah menjadi false saat terkunci / AUTO_CUTOFF -> otomatis pulih ke ON!
+        if (!s.steker_tercolok && (s.status_relay === 'AUTO_CUTOFF' || s.terkunci_bahaya)) {
+          s.terkunci_bahaya = false;
+          s.status_relay = 'ON';
+          state.lockedKnnSnapshot = null;
+          if (state.mode === 'SIMULATION') {
+            state.simProfile = 'normal';
+          }
+          stopAlarmLoop();
+
+          showToast('Steker dicabut: Stopkontak otomatis aktif kembali', 'success');
+          addEventLog(
+            'Normal',
+            0,
+            'Auto-Recovery: Steker dicabut, kunci dilepas & Relay otomatis ON'
+          );
+
+          if (state.mode === 'FIREBASE') {
+            pushRelayStateToFirebase({
+              terkunci_bahaya: false,
+              status_relay: 'ON'
+            });
+          }
+        }
+
+        state.previousPlugState = s.steker_tercolok;
+
+        // B. EVALUASI KNN:
+        // Jika sedang terkunci bahaya (AUTO_CUTOFF + steker masih tercolok), pertahankan snapshot bahaya
+        let knnResult;
+        if (s.status_relay === 'AUTO_CUTOFF' && s.terkunci_bahaya && state.lockedKnnSnapshot) {
+          knnResult = state.lockedKnnSnapshot;
+          startAlarmLoop();
+        } else {
+          // Jika steker dicabut atau relay mati manual, arus efektif 0 A
+          const evalArus = s.steker_tercolok && s.status_relay === 'ON' ? s.arus : 0;
+          const evalPF = s.steker_tercolok && s.status_relay === 'ON' ? s.pf : 1.0;
+          knnResult = classifyKNN(evalArus, s.tegangan, evalPF, state.kValue);
+
+          // Jika steker tercolok & relay ON, periksa hasil klasifikasi
+          if (s.steker_tercolok && s.status_relay === 'ON') {
+            if (knnResult.predictedClass === 'Bahaya Kebakaran') {
+              // PICU AUTO CUT-OFF & KUNCI SISTEM
+              state.lockedKnnSnapshot = { ...knnResult };
+              s.terkunci_bahaya = true;
+              s.status_relay = 'AUTO_CUTOFF';
+              s.arus = 0;
+              s.daya = 0;
+
+              startAlarmLoop();
+              showToast('BAHAYA KEBAKARAN TERDETEKSI! Relay diputus otomatis (AUTO_CUTOFF).', 'danger');
+              addEventLog(
+                knnResult.predictedClass,
+                knnResult.riskScore,
+                'AUTO CUT-OFF & TERKUNCI: Arus diputus otomatis',
+                evalArus,
+                s.tegangan,
+                evalPF
+              );
+
+              if (state.mode === 'FIREBASE') {
+                pushRelayStateToFirebase({
+                  terkunci_bahaya: true,
+                  status_relay: 'AUTO_CUTOFF'
+                });
+              }
+            } else if (knnResult.predictedClass === 'Waspada' && state.previousClass !== 'Waspada') {
+              addEventLog(
+                knnResult.predictedClass,
+                knnResult.riskScore,
+                'Peringatan Waspada: Anomali terdeteksi (Relay tetap ON)'
+              );
+            }
+          }
+        }
+
+        state.lastKnn = knnResult;
+        state.previousClass = knnResult.predictedClass;
+
+        // Catat histori daya untuk Proyeksi Tren Daya (ekstrapolasi)
+        recordPowerHistory(s.daya);
+
+        // Perbarui tampilan UI
+        renderAllUI();
+      }
+
+      // =====================================================================
+      // 7. SIMULASI OFFLINE TICK
+      // =====================================================================
+      function runSimulationStep() {
+        if (state.mode !== 'SIMULATION') return;
+        const s = state.stopkontak;
+
+        // Saat steker dicabut atau relay tidak ON, arus dan daya bernilai 0
+        if (!s.steker_tercolok || s.status_relay !== 'ON') {
+          s.arus = 0.0;
+          s.daya = 0.0;
+          s.tegangan = +(220.0 + (Math.random() - 0.5) * 1.2).toFixed(1);
+          s.pf = 1.00;
+          evaluateSafetyAndSync();
+          return;
+        }
+
+        // Generasi sinyal realistis sesuai skenario uji
+        let targetV, targetI, targetPF;
+        if (state.simProfile === 'normal') {
+          targetV = 220.0 + (Math.random() - 0.5) * 2.2;
+          targetI = 2.45 + (Math.random() - 0.5) * 0.24;
+          targetPF = 0.95 + (Math.random() - 0.5) * 0.03;
+        } else if (state.simProfile === 'waspada') {
+          targetV = 194.5 + (Math.random() - 0.5) * 4.5;
+          targetI = 5.40 + (Math.random() - 0.5) * 0.7;
+          targetPF = 0.67 + (Math.random() - 0.5) * 0.06;
+        } else {
+          // bahaya (Overload / Arc Fault)
+          targetV = 181.0 + (Math.random() - 0.5) * 4.0;
+          targetI = 13.60 + (Math.random() - 0.5) * 1.1;
+          targetPF = 0.47 + (Math.random() - 0.5) * 0.05;
+        }
+
+        s.tegangan = +Math.max(0, targetV).toFixed(1);
+        s.arus = +Math.max(0, targetI).toFixed(2);
+        s.pf = +Math.min(1, Math.max(0.1, targetPF)).toFixed(2);
+        s.daya = +(s.tegangan * s.arus * s.pf).toFixed(1);
+
+        evaluateSafetyAndSync();
+      }
+
+      // =====================================================================
+      // 8. INTEGRASI FIREBASE REALTIME DATABASE (/stopkontak)
+      // =====================================================================
+      function getEffectiveFirebaseConfig() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.databaseURL && !parsed.databaseURL.includes('YOUR_PROJECT_ID')) {
+              return { ...defaultFirebaseConfig, ...parsed };
+            }
+          }
+        } catch (_) {}
+        return defaultFirebaseConfig;
+      }
+
+      function isFirebaseConfigValid(cfg) {
+        return (
+          cfg &&
+          cfg.databaseURL &&
+          !cfg.databaseURL.includes('YOUR_PROJECT_ID') &&
+          cfg.apiKey &&
+          !cfg.apiKey.includes('YOUR_API_KEY')
+        );
+      }
+
+      function connectFirebase() {
+        const cfg = getEffectiveFirebaseConfig();
+        if (!isFirebaseConfigValid(cfg)) {
+          showToast('Konfigurasi Firebase belum diisi! Buka "Firebase Config" atau isi firebaseConfig di kode.', 'warning');
+          updateConnectionBadge(false, 'Firebase Belum Dikonfigurasi');
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            state.fbApp = firebase.initializeApp(cfg);
+          } else {
+            state.fbApp = firebase.app();
+          }
+          state.fbRef = firebase.database().ref('/stopkontak');
+
+          updateConnectionBadge(true, 'Menghubungkan ke /stopkontak...');
+
+          state.fbRef.on('value', (snapshot) => {
+            if (state.mode !== 'FIREBASE') return;
+            const data = snapshot.val();
+            if (!data) {
+              updateConnectionBadge(true, 'Live Firebase (/stopkontak kosong)');
+              return;
+            }
+
+            updateConnectionBadge(true, 'Live Firebase Terhubung (/stopkontak)');
+
+            // Sinkronisasi struktur field persis dari Firebase
+            state.stopkontak = {
+              tegangan: parseFloat(data.tegangan ?? 0),
+              arus: parseFloat(data.arus ?? 0),
+              daya: parseFloat(data.daya ?? 0),
+              pf: parseFloat(data.pf ?? 1),
+              steker_tercolok: Boolean(data.steker_tercolok),
+              terkunci_bahaya: Boolean(data.terkunci_bahaya),
+              status_relay: String(data.status_relay || 'OFF')
+            };
+
+            evaluateSafetyAndSync();
+          }, (error) => {
+            updateConnectionBadge(false, 'Gagal Koneksi Firebase');
+            showToast('Firebase Error: ' + error.message, 'danger');
+          });
+
+          state.fbListenerActive = true;
+        } catch (err) {
+          updateConnectionBadge(false, 'Error Inisialisasi Firebase');
+          showToast('Gagal menginisialisasi Firebase: ' + err.message, 'danger');
+        }
+      }
+
+      function disconnectFirebase() {
+        if (state.fbRef && state.fbListenerActive) {
+          state.fbRef.off();
+          state.fbListenerActive = false;
+        }
+      }
+
+      function pushRelayStateToFirebase(patch) {
+        if (state.mode !== 'FIREBASE' || !state.fbRef) return;
+        state.fbRef.update(patch).catch((err) => {
+          showToast('Gagal update /stopkontak: ' + err.message, 'danger');
+        });
+      }
+
+      // =====================================================================
+      // 9. PANEL PENDUKUNG: ESTIMASI BIAYA & PROYEKSI TREN DAYA
+      // =====================================================================
+      function recordPowerHistory(daya) {
+        const now = Date.now();
+        state.powerHistory.push({ ts: now, daya: Number(daya) || 0 });
+        if (state.powerHistory.length > 20) {
+          state.powerHistory.shift();
+        }
+      }
+
+      function updateSupportingPanel() {
+        const daya = state.stopkontak.daya || 0;
+        const tarifInput = parseFloat(document.getElementById('input-tarif-pln').value) || 1445;
+        const batasDaya = parseFloat(document.getElementById('input-batas-daya').value) || 2200;
+
+        // A. Estimasi Biaya Listrik (Rupiah)
+        const kwhHari = (daya / 1000) * 24;
+        const kwhBulan = kwhHari * 30;
+        const biayaBulan = Math.round(kwhBulan * tarifInput);
+
+        document.getElementById('est-kwh-hari').textContent = `${kwhHari.toFixed(2)} kWh`;
+        document.getElementById('est-kwh-bulan').textContent = `${kwhBulan.toFixed(2)} kWh`;
+        document.getElementById('est-biaya-bulan').textContent =
+          'Rp ' + biayaBulan.toLocaleString('id-ID');
+
+        // B. Proyeksi Tren Daya (Ekstrapolasi Sederhana berdasarkan rata-rata laju perubahan terakhir)
+        let ratePerMin = 0;
+        const hist = state.powerHistory;
+        if (hist.length >= 2) {
+          const first = hist[0];
+          const last = hist[hist.length - 1];
+          const dtMinutes = (last.ts - first.ts) / 60000;
+          if (dtMinutes > 0.01) {
+            ratePerMin = (last.daya - first.daya) / dtMinutes;
+          }
+        }
+
+        // Batasi lonjakan ekstrem sesaat saat transisi agar ekstrapolasi terbaca wajar
+        const clampedRate = Math.max(-500, Math.min(500, ratePerMin));
+        const proj5 = Math.max(0, Math.round(daya + clampedRate * 5));
+        const proj15 = Math.max(0, Math.round(daya + clampedRate * 15));
+        const proj30 = Math.max(0, Math.round(daya + clampedRate * 30));
+
+        document.getElementById('trend-rate').textContent =
+          `${clampedRate >= 0 ? '+' : ''}${clampedRate.toFixed(1)} W/menit`;
+        document.getElementById('trend-limit-display').textContent = `${batasDaya} W`;
+
+        renderTrendSlot('trend-5m', 'trend-5m-status', proj5, batasDaya);
+        renderTrendSlot('trend-15m', 'trend-15m-status', proj15, batasDaya);
+        renderTrendSlot('trend-30m', 'trend-30m-status', proj30, batasDaya);
+      }
+
+      function renderTrendSlot(valId, statusId, watts, limit) {
+        const valEl = document.getElementById(valId);
+        const stEl = document.getElementById(statusId);
+        valEl.textContent = `${watts} W`;
+
+        if (watts > limit) {
+          valEl.className = 'text-xl font-bold font-mono text-red-400 mt-1';
+          stEl.textContent = `Melebihi Batas (${limit} W)`;
+          stEl.className = 'text-[10px] font-semibold mt-1 text-red-400';
+        } else if (watts > limit * 0.8) {
+          valEl.className = 'text-xl font-bold font-mono text-amber-400 mt-1';
+          stEl.textContent = 'Mendekati Batas Aman';
+          stEl.className = 'text-[10px] font-semibold mt-1 text-amber-400';
+        } else {
+          valEl.className = 'text-xl font-bold font-mono text-white mt-1';
+          stEl.textContent = 'Dalam Batas Aman';
+          stEl.className = 'text-[10px] font-semibold mt-1 text-emerald-400';
+        }
+      }
+
+      // =====================================================================
+      // 10. GRAFIK REAL-TIME (CHART.JS: ARUS & TEGANGAN)
+      // =====================================================================
+      const ctxChart = document.getElementById('realtime-chart').getContext('2d');
+      const MAX_CHART_POINTS = 25;
+
+      const realtimeChart = new Chart(ctxChart, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Arus (A)',
+              data: [],
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.32,
+              fill: true,
+              yAxisID: 'yArus',
+              pointRadius: 2
+            },
+            {
+              label: 'Tegangan (V)',
+              data: [],
+              borderColor: '#818cf8',
+              backgroundColor: 'rgba(129, 140, 248, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.32,
+              fill: false,
+              yAxisID: 'yTegangan',
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 200 },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#cbd5e1'
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: { color: '#94a3b8', font: { size: 10 } }
+            },
+            yArus: {
+              type: 'linear',
+              position: 'left',
+              min: 0,
+              suggestedMax: 18,
+              grid: { color: 'rgba(148, 163, 184, 0.08)' },
+              ticks: { color: '#38bdf8', font: { size: 11 } },
+              title: { display: true, text: 'Arus (A)', color: '#38bdf8', font: { size: 11 } }
+            },
+            yTegangan: {
+              type: 'linear',
+              position: 'right',
+              min: 150,
+              max: 250,
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#818cf8', font: { size: 11 } },
+              title: { display: true, text: 'Tegangan (V)', color: '#818cf8', font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      function pushChartPoint(arus, tegangan) {
+        const timeStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+        realtimeChart.data.labels.push(timeStr);
+        realtimeChart.data.datasets[0].data.push(arus);
+        realtimeChart.data.datasets[1].data.push(tegangan);
+
+        if (realtimeChart.data.labels.length > MAX_CHART_POINTS) {
+          realtimeChart.data.labels.shift();
+          realtimeChart.data.datasets[0].data.shift();
+          realtimeChart.data.datasets[1].data.shift();
+        }
+        realtimeChart.update('none');
+      }
+
+      // =====================================================================
+      // 11. RENDER ANTARMUKA UI UTAMA
+      // =====================================================================
+      function renderAllUI() {
+        const s = state.stopkontak;
+        const knn = state.lastKnn || classifyKNN(s.arus, s.tegangan, s.pf, state.kValue);
+
+        // Waktu update
+        document.getElementById('last-update-label').textContent =
+          'Update: ' + new Date().toLocaleTimeString('id-ID', { hour12: false });
+        document.getElementById('lock-state-label').textContent = String(s.terkunci_bahaya);
+        document.getElementById('lock-state-label').className = s.terkunci_bahaya
+          ? 'text-red-400 font-bold'
+          : 'text-emerald-400';
+
+        // Banner Darurat
+        const isEmergency = s.status_relay === 'AUTO_CUTOFF' && s.steker_tercolok;
+        document.getElementById('emergency-banner').classList.toggle('hidden', !isEmergency);
+
+        // Sensor IR Box
+        const irBox = document.getElementById('ir-status-box');
+        const irIcon = document.getElementById('ir-icon-wrap');
+        const irText = document.getElementById('ir-status-text');
+        const irSub = document.getElementById('ir-status-sub');
+        const simIrBtn = document.getElementById('btn-sim-ir-toggle');
+
+        if (s.steker_tercolok) {
+          irBox.className = 'my-4 p-4 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-200 flex items-center gap-3.5 transition-all';
+          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-sky-500/20 text-sky-400';
+          irText.textContent = 'STEKER TERCOLOK';
+          irSub.textContent = 'Sensor IR mendeteksi perangkat terhubung.';
+          simIrBtn.textContent = 'Cabut Steker (IR = false)';
+          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-amber-600 hover:bg-amber-500 text-white shadow';
+        } else {
+          irBox.className = 'my-4 p-4 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 flex items-center gap-3.5 transition-all';
+          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-slate-700 text-slate-400';
+          irText.textContent = 'STEKER DICABUT / KOSONG';
+          irSub.textContent = 'Tidak ada steker terpasang pada stopkontak.';
+          simIrBtn.textContent = 'Colokkan Steker (IR = true)';
+          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow';
+        }
+
+        // Status Relay Stopkontak
+        const relayBox = document.getElementById('relay-status-box');
+        const relayDot = document.getElementById('relay-dot');
+        const relayText = document.getElementById('relay-status-text');
+        const relaySub = document.getElementById('relay-status-sub');
+        const btnOn = document.getElementById('btn-relay-on');
+        const btnOff = document.getElementById('btn-relay-off');
+
+        if (s.status_relay === 'AUTO_CUTOFF') {
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border-2 border-red-400 text-white flex items-center gap-3.5 animate-danger-blink';
+          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-white';
+          relayText.textContent = 'AUTO CUT-OFF & TERKUNCI (BAHAYA KEBAKARAN)';
+          relaySub.textContent = 'Aliran listrik diputus paksa. Cabut steker untuk memulihkan sistem.';
+          btnOn.disabled = s.steker_tercolok; // Wajib disabled selama steker masih tercolok!
+          btnOff.disabled = true;
+        } else if (s.status_relay === 'ON') {
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 flex items-center gap-3.5 transition-all';
+          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-emerald-400 shadow-[0_0_12px_#34d399]';
+          relayText.textContent = 'AKTIF / ON (SIAP DIGUNAKAN)';
+          relaySub.textContent = 'Aliran listrik menyala normal.';
+          btnOn.disabled = true;
+          btnOff.disabled = false;
+        } else {
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 flex items-center gap-3.5 transition-all';
+          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-slate-500';
+          relayText.textContent = 'MATI MANUAL / OFF';
+          relaySub.textContent = 'Dimatikan secara manual melalui tombol dashboard web.';
+          btnOn.disabled = false;
+          btnOff.disabled = true;
+        }
+
+        // Badge peringatan Waspada (kuning tanpa memutus listrik)
+        const warnPill = document.getElementById('warning-status-pill');
+        warnPill.classList.toggle('hidden', !(s.status_relay === 'ON' && knn.predictedClass === 'Waspada'));
+
+        // Hint pada panel simulasi
+        const simHint = document.getElementById('sim-lock-hint');
+        if (s.status_relay === 'AUTO_CUTOFF' && s.steker_tercolok) {
+          simHint.textContent = 'Terkunci — Klik "Cabut Steker" untuk Auto-Recovery';
+          simHint.className = 'text-[11px] px-2.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-semibold';
+        } else {
+          simHint.textContent = 'Siap Uji';
+          simHint.className = 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+        }
+
+        // 4 Kartu Parameter Kelistrikan
+        document.getElementById('val-arus').textContent = s.arus.toFixed(2);
+        document.getElementById('val-tegangan').textContent = s.tegangan.toFixed(1);
+        document.getElementById('val-daya').textContent = s.daya.toFixed(1);
+        document.getElementById('val-pf').textContent = s.pf.toFixed(2);
+
+        document.getElementById('bar-arus').style.width = `${Math.min(100, (s.arus / 16) * 100)}%`;
+        document.getElementById('bar-tegangan').style.width = `${Math.min(100, (s.tegangan / 250) * 100)}%`;
+        document.getElementById('bar-daya').style.width = `${Math.min(100, (s.daya / 3000) * 100)}%`;
+        document.getElementById('bar-pf').style.width = `${Math.min(100, s.pf * 100)}%`;
+
+        // Kartu Evaluasi Model KNN & Risiko Kebakaran
+        const knnBox = document.getElementById('knn-class-box');
+        const knnName = document.getElementById('knn-class-name');
+        const knnDesc = document.getElementById('knn-class-desc');
+        const knnLockBadge = document.getElementById('knn-lock-badge');
+
+        knnLockBadge.classList.toggle('hidden', !(s.status_relay === 'AUTO_CUTOFF' && s.terkunci_bahaya));
+
+        if (knn.predictedClass === 'Bahaya Kebakaran') {
+          knnBox.className = 'p-4 rounded-xl border border-red-500/50 bg-red-500/15 text-red-100 transition-all';
+          knnName.textContent = 'Bahaya Kebakaran (Overload / Arc Fault)';
+          knnDesc.textContent = 'Lonjakan arus ekstrem / anomali parah terdeteksi. Sistem memicu AUTO_CUTOFF.';
+        } else if (knn.predictedClass === 'Waspada') {
+          knnBox.className = 'p-4 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-100 transition-all';
+          knnName.textContent = 'Waspada (Anomali / Steker Longgar)';
+          knnDesc.textContent = 'Terjadi voltage drop atau fluktuasi arus/PF. Peringatan aktif tanpa memutus listrik.';
+        } else {
+          knnBox.className = 'p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 transition-all';
+          knnName.textContent = 'Normal (Aman)';
+          knnDesc.textContent = 'Parameter listrik stabil, relay tetap menyala.';
+        }
+
+        // Skor Risiko Kebakaran
+        const riskEl = document.getElementById('knn-risk-score');
+        const riskBar = document.getElementById('knn-risk-bar');
+        riskEl.textContent = `${knn.riskScore}%`;
+        riskBar.style.width = `${Math.max(3, knn.riskScore)}%`;
+
+        if (knn.riskScore >= 65) {
+          riskEl.className = 'text-2xl font-extrabold font-mono text-red-400';
+          riskBar.className = 'h-full rounded-full transition-all duration-300 bg-red-500';
+        } else if (knn.riskScore >= 30) {
+          riskEl.className = 'text-2xl font-extrabold font-mono text-amber-400';
+          riskBar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+        } else {
+          riskEl.className = 'text-2xl font-extrabold font-mono text-emerald-400';
+          riskBar.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
+        }
+
+        document.getElementById('knn-confidence').textContent = `${knn.confidence}%`;
+        document.getElementById('knn-nearest-dist').textContent = knn.nearestDistance.toFixed(3);
+        document.getElementById('knn-sample-count').textContent = String(knn.totalSamples);
+        document.getElementById('knn-vote-breakdown').textContent =
+          `Normal: ${knn.votes.Normal || 0} | Waspada: ${knn.votes.Waspada || 0} | Bahaya: ${knn.votes['Bahaya Kebakaran'] || 0}`;
+
+        // Update Grafik & Panel Pendukung
+        pushChartPoint(s.arus, s.tegangan);
+        updateSupportingPanel();
+      }
+
+      // =====================================================================
+      // 12. MANAJEMEN DATASET (LOCALSTORAGE) & LOG RIWAYAT + EXPORT CSV
+      // =====================================================================
+      function loadDataset() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.DATASET);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (_) {}
+        return DEFAULT_DATASET.map((item) => ({ ...item }));
+      }
+
+      function saveDataset() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.DATASET, JSON.stringify(state.dataset));
+        } catch (_) {}
+      }
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.LOGS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (_) {}
+        return [];
+      }
+
+      function saveLogs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(state.logs));
+        } catch (_) {}
+      }
+
+      function addEventLog(hasilKnn, skorRisiko, tindakan, overrideI, overrideV, overridePF) {
+        const s = state.stopkontak;
+        const entry = {
+          timestamp: new Date().toLocaleString('id-ID', { hour12: false }),
+          sensorIR: s.steker_tercolok ? 'STEKER TERCOLOK' : 'STEKER DICABUT',
+          arus: (overrideI !== undefined ? overrideI : s.arus).toFixed(2),
+          tegangan: (overrideV !== undefined ? overrideV : s.tegangan).toFixed(1),
+          pf: (overridePF !== undefined ? overridePF : s.pf).toFixed(2),
+          hasilKnn,
+          skorRisiko: `${skorRisiko}%`,
+          tindakan
+        };
+        state.logs.unshift(entry);
+        if (state.logs.length > 200) state.logs.pop();
+        saveLogs();
+        renderLogsTable();
+      }
+
+      function renderLogsTable() {
+        const tbody = document.getElementById('log-table-body');
+        if (!state.logs.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="8" class="py-6 text-center text-slate-500">Belum ada riwayat anomali atau perpindahan status.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = state.logs
+          .map((row) => {
+            let badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            if (row.hasilKnn === 'Bahaya Kebakaran') {
+              badgeClass = 'bg-red-500/20 text-red-300 border-red-500/40';
+            } else if (row.hasilKnn === 'Waspada') {
+              badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            }
+
+            return `
+              <tr class="hover:bg-slate-800/40 transition-colors">
+                <td class="py-2.5 px-3.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${
+                    row.sensorIR === 'STEKER TERCOLOK'
+                      ? 'bg-sky-500/15 text-sky-300'
+                      : 'bg-slate-700 text-slate-300'
+                  }">${escapeHtml(row.sensorIR)}</span>
+                </td>
+                <td class="py-2.5 px-3.5 font-mono text-sky-300">${escapeHtml(row.arus)}</td>
+                <td class="py-2.5 px-3.5 font-mono text-indigo-300">${escapeHtml(row.tegangan)}</td>
+                <td class="py-2.5 px-3.5 font-mono text-emerald-300">${escapeHtml(row.pf)}</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${badgeClass}">${escapeHtml(row.hasilKnn)}</span>
+                </td>
+                <td class="py-2.5 px-3.5 font-mono font-bold text-white">${escapeHtml(row.skorRisiko)}</td>
+                <td class="py-2.5 px-3.5 text-slate-200">${escapeHtml(row.tindakan)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function exportLogsToCSV() {
+        if (!state.logs.length) {
+          showToast('Belum ada data log untuk diekspor ke CSV.', 'warning');
+          return;
+        }
+
+        const headers = [
+          'Timestamp',
+          'Status Sensor IR',
+          'Arus (A)',
+          'Tegangan (V)',
+          'Power Factor (cos phi)',
+          'Hasil Klasifikasi KNN',
+          'Skor Risiko (%)',
+          'Tindakan Sistem'
+        ];
+
+        const csvEscape = (v) => `"${String(v).replace(/"/g, '""')}"`;
+        const rows = state.logs.map((r) =>
+          [
+            r.timestamp,
+            r.sensorIR,
+            r.arus,
+            r.tegangan,
+            r.pf,
+            r.hasilKnn,
+            r.skorRisiko,
+            r.tindakan
+          ]
+            .map(csvEscape)
+            .join(',')
+        );
+
+        const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        link.href = url;
+        link.download = `log_pengujian_smart_socket_knn_${dateTag}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('File CSV log pengujian berhasil diunduh.', 'success');
+      }
+
+      // =====================================================================
+      // 13. UTILITAS TOAST, BADGE, & ESCAPE HTML
+      // =====================================================================
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-600/95 border-emerald-400 text-white',
+          danger: 'bg-red-600/95 border-red-400 text-white',
+          warning: 'bg-amber-600/95 border-amber-400 text-white',
+          info: 'bg-sky-600/95 border-sky-400 text-white'
+        };
+
+        toast.className = `pointer-events-auto toast-enter rounded-xl border px-4 py-3 text-xs font-bold shadow-2xl flex items-center justify-between gap-3 ${styles[type] || styles.info}`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="text-white/80 hover:text-white text-base leading-none">&times;</button>`;
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 250);
+        }, 4500);
+      }
+
+      function updateConnectionBadge(ok, text) {
+        const badge = document.getElementById('connection-badge');
+        badge.textContent = text;
+        if (state.mode === 'SIMULATION') {
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        } else if (ok) {
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else {
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-300 border border-red-500/30';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =====================================================================
+      // 14. EVENT HANDLERS
+      // =====================================================================
+      // Switch Mode: Simulasi Offline vs Live Firebase
+      const btnModeSim = document.getElementById('btn-mode-sim');
+      const btnModeLive = document.getElementById('btn-mode-live');
+
+      btnModeSim.addEventListener('click', () => {
+        state.mode = 'SIMULATION';
+        disconnectFirebase();
+        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
+        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        updateConnectionBadge(true, 'Simulasi Offline Aktif');
+        runSimulationStep();
+      });
+
+      btnModeLive.addEventListener('click', () => {
+        state.mode = 'FIREBASE';
+        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
+        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        connectFirebase();
+      });
+
+      // Kontrol Relay Manual ON / OFF (Tanpa Tombol Reset)
+      document.getElementById('btn-relay-on').addEventListener('click', () => {
+        const s = state.stopkontak;
+        if (s.status_relay === 'AUTO_CUTOFF' && s.steker_tercolok) {
+          showToast('Tidak dapat menyalakan! Cabut steker terlebih dahulu.', 'danger');
+          return;
+        }
+        s.status_relay = 'ON';
+        s.terkunci_bahaya = false;
+        addEventLog(state.lastKnn ? state.lastKnn.predictedClass : 'Normal', state.lastKnn ? state.lastKnn.riskScore : 0, 'Relay dinyalakan manual (ON)');
+        if (state.mode === 'FIREBASE') {
+          pushRelayStateToFirebase({ status_relay: 'ON', terkunci_bahaya: false });
+        } else {
+          runSimulationStep();
+        }
+      });
+
+      document.getElementById('btn-relay-off').addEventListener('click', () => {
+        const s = state.stopkontak;
+        if (s.status_relay === 'AUTO_CUTOFF') return;
+        s.status_relay = 'OFF';
+        s.arus = 0;
+        s.daya = 0;
+        addEventLog(state.lastKnn ? state.lastKnn.predictedClass : 'Normal', 0, 'Relay dimatikan manual (OFF)');
+        if (state.mode === 'FIREBASE') {
+          pushRelayStateToFirebase({ status_relay: 'OFF' });
+        } else {
+          evaluateSafetyAndSync();
+        }
+      });
+
+      // Dropdown Nilai K (K=3, K=5, K=7)
+      document.getElementById('select-k').addEventListener('change', (e) => {
+        state.kValue = parseInt(e.target.value, 10) || 5;
+        evaluateSafetyAndSync();
+      });
+
+      // Mute / Unmute Alarm
+      document.getElementById('btn-mute-alarm').addEventListener('click', () => {
+        state.alarmMuted = !state.alarmMuted;
+        document.getElementById('alarm-icon').textContent = state.alarmMuted ? '🔇' : '🔊';
+        document.getElementById('alarm-label').textContent = state.alarmMuted ? 'Alarm Dibisukan' : 'Alarm Aktif';
+        if (state.alarmMuted) {
+          stopAlarmLoop();
+        } else if (state.stopkontak.status_relay === 'AUTO_CUTOFF' && state.stopkontak.steker_tercolok) {
+          startAlarmLoop();
+        }
+      });
+
+      // Simulasi Toggle Sensor IR (Colok / Cabut Steker)
+      document.getElementById('btn-sim-ir-toggle').addEventListener('click', () => {
+        const s = state.stopkontak;
+        s.steker_tercolok = !s.steker_tercolok;
+
+        if (state.mode === 'FIREBASE') {
+          pushRelayStateToFirebase({ steker_tercolok: s.steker_tercolok });
+        }
+
+        if (state.mode === 'SIMULATION') {
+          runSimulationStep();
+        } else {
+          evaluateSafetyAndSync();
+        }
+      });
+
+      // 3 Tombol Simulasi Beban
+      document.getElementById('btn-sim-normal').addEventListener('click', () => {
+        if (state.mode !== 'SIMULATION') {
+          showToast('Pindahkan ke Mode Simulasi Offline untuk menguji tombol simulasi beban.', 'info');
+          return;
+        }
+        state.simProfile = 'normal';
+        if (!state.stopkontak.steker_tercolok) {
+          state.stopkontak.steker_tercolok = true;
+        }
+        runSimulationStep();
+      });
+
+      document.getElementById('btn-sim-waspada').addEventListener('click', () => {
+        if (state.mode !== 'SIMULATION') {
+          showToast('Pindahkan ke Mode Simulasi Offline untuk menguji tombol simulasi beban.', 'info');
+          return;
+        }
+        state.simProfile = 'waspada';
+        if (!state.stopkontak.steker_tercolok) {
+          state.stopkontak.steker_tercolok = true;
+        }
+        runSimulationStep();
+      });
+
+      document.getElementById('btn-sim-bahaya').addEventListener('click', () => {
+        if (state.mode !== 'SIMULATION') {
+          showToast('Pindahkan ke Mode Simulasi Offline untuk menguji tombol simulasi beban.', 'info');
+          return;
+        }
+        state.simProfile = 'bahaya';
+        if (!state.stopkontak.steker_tercolok) {
+          state.stopkontak.steker_tercolok = true;
+        }
+        runSimulationStep();
+      });
+
+      // Form Online Learning
+      document.getElementById('btn-fill-current').addEventListener('click', () => {
+        document.getElementById('ol-arus').value = state.stopkontak.arus.toFixed(2);
+        document.getElementById('ol-tegangan').value = state.stopkontak.tegangan.toFixed(1);
+        document.getElementById('ol-pf').value = state.stopkontak.pf.toFixed(2);
+      });
+
+      document.getElementById('form-online-learning').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const arus = parseFloat(document.getElementById('ol-arus').value);
+        const tegangan = parseFloat(document.getElementById('ol-tegangan').value);
+        const pf = parseFloat(document.getElementById('ol-pf').value);
+        const label = document.getElementById('ol-label').value;
+
+        if (Number.isNaN(arus) || Number.isNaN(tegangan) || Number.isNaN(pf)) {
+          showToast('Mohon isi semua nilai parameter numerik dengan benar.', 'warning');
+          return;
+        }
+
+        state.dataset.push({ arus, tegangan, pf, label });
+        saveDataset();
+        evaluateSafetyAndSync();
+
+        e.target.reset();
+        showToast(`Sampel latih baru (${label}) disimpan ke localStorage! Total: ${state.dataset.length} sampel.`, 'success');
+      });
+
+      document.getElementById('btn-reset-dataset').addEventListener('click', () => {
+        state.dataset = DEFAULT_DATASET.map((item) => ({ ...item }));
+        saveDataset();
+        evaluateSafetyAndSync();
+        showToast('Dataset KNN dikembalikan ke data awal.', 'info');
+      });
+
+      // Log & Export CSV
+      document.getElementById('btn-export-csv').addEventListener('click', exportLogsToCSV);
+      document.getElementById('btn-clear-logs').addEventListener('click', () => {
+        state.logs = [];
+        saveLogs();
+        renderLogsTable();
+        showToast('Riwayat log telah dibersihkan.', 'info');
+      });
+
+      // Input Panel Pendukung
+      document.getElementById('input-tarif-pln').addEventListener('input', updateSupportingPanel);
+      document.getElementById('input-batas-daya').addEventListener('input', updateSupportingPanel);
+
+      // Modal Firebase Config
+      const fbModal = document.getElementById('fb-modal');
+      const openModal = () => {
+        const cfg = getEffectiveFirebaseConfig();
+        document.getElementById('fb-databaseURL').value = cfg.databaseURL.includes('YOUR_PROJECT_ID') ? '' : cfg.databaseURL;
+        document.getElementById('fb-apiKey').value = cfg.apiKey.includes('YOUR_API_KEY') ? '' : cfg.apiKey;
+        document.getElementById('fb-projectId').value = cfg.projectId.includes('YOUR_PROJECT_ID') ? '' : cfg.projectId;
+        document.getElementById('fb-authDomain').value = cfg.authDomain.includes('YOUR_PROJECT_ID') ? '' : cfg.authDomain;
+        fbModal.classList.remove('hidden');
+      };
+      const closeModal = () => fbModal.classList.add('hidden');
+
+      document.getElementById('btn-open-fb-modal').addEventListener('click', openModal);
+      document.getElementById('btn-close-fb-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-fb-modal').addEventListener('click', closeModal);
+
+      document.getElementById('form-fb-config').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cfg = {
+          databaseURL: document.getElementById('fb-databaseURL').value.trim(),
+          apiKey: document.getElementById('fb-apiKey').value.trim(),
+          projectId: document.getElementById('fb-projectId').value.trim(),
+          authDomain: document.getElementById('fb-authDomain').value.trim()
+        };
+        localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(cfg));
+        closeModal();
+        showToast('Konfigurasi Firebase disimpan ke localStorage.', 'success');
+        if (state.mode === 'FIREBASE') {
+          disconnectFirebase();
+          connectFirebase();
+        }
+      });
+
+      // =====================================================================
+      // 15. INISIALISASI AWAL
+      // =====================================================================
+      renderLogsTable();
+      runSimulationStep();
+      setInterval(runSimulationStep, 1800);
+    })();
+  </script>
+</body>
+</html>
