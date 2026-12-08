@@ -58,30 +58,30 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-sky-500/30">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen selection:bg-sky-200">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/90 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3">
-        <div class="p-2.5 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 shrink-0">
+        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
               Dashboard Inti Skripsi • Metode KNN
             </span>
-            <span id="connection-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span id="connection-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
               Simulasi Offline Aktif
             </span>
           </div>
-          <h1 class="text-sm sm:text-base font-bold text-white leading-snug mt-1">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-1">
             Rancang Bangun Stopkontak Otomatis (Smart Socket) Berbasis Mikrokontroler dengan Dashboard Web Sebagai Sistem Deteksi Dini Kebakaran Listrik Menggunakan Metode K-Nearest Neighbors (KNN)
           </h1>
         </div>
@@ -89,27 +89,27 @@
 
       <!-- Mode Switch & Pengaturan Web Server Lokal ESP32 -->
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
           <button id="btn-mode-sim" type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow-sm">
             Mode Simulasi Offline
           </button>
           <button id="btn-mode-live" type="button"
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
             Mode Live ESP32 (Web Server Lokal)
           </button>
         </div>
 
         <button id="btn-open-esp-modal" type="button" title="Pengaturan IP Web Server Lokal ESP32"
-          class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors">
-          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors shadow-sm">
+          <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
           </svg>
           <span>IP ESP32 Lokal</span>
         </button>
 
         <button id="btn-mute-alarm" type="button"
-          class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors">
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors shadow-sm">
           <span id="alarm-icon">🔊</span>
           <span id="alarm-label">Alarm Aktif</span>
         </button>
@@ -120,7 +120,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- BANNER DARURAT AUTO CUT-OFF (Muncul saat status_relay == "AUTO_CUTOFF" && steker_tercolok == true) -->
-    <section id="emergency-banner" class="hidden rounded-2xl border-2 border-red-400 bg-red-600/95 p-5 shadow-2xl animate-danger-blink">
+    <section id="emergency-banner" class="hidden rounded-2xl border-2 border-red-400 bg-red-600 p-5 shadow-xl animate-danger-blink">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-start gap-4">
           <div class="p-3 rounded-xl bg-white/15 text-white shrink-0">
@@ -140,7 +140,7 @@
             </p>
           </div>
         </div>
-        <div class="shrink-0 flex items-center gap-2 bg-black/30 px-4 py-2.5 rounded-xl border border-white/20">
+        <div class="shrink-0 flex items-center gap-2 bg-black/25 px-4 py-2.5 rounded-xl border border-white/25">
           <span class="w-3 h-3 rounded-full bg-white animate-ping"></span>
           <span class="text-xs font-bold tracking-wider uppercase text-white">Menunggu Steker Dicabut</span>
         </div>
@@ -154,10 +154,10 @@
     <!-- 1. PANEL STATUS STOPKONTAK, SENSOR IR, & KONTROL RELAY -->
     <section aria-label="Status Stopkontak dan Sensor IR" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- Kartu Status Sensor IR -->
-      <div class="lg:col-span-4 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between shadow-lg">
+      <div class="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Fisik Sensor IR</span>
-          <span class="text-[11px] font-mono text-slate-500">steker_tercolok</span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Fisik Sensor IR</span>
+          <span class="text-[11px] font-mono text-slate-400">steker_tercolok</span>
         </div>
 
         <div id="ir-status-box" class="my-4 p-4 rounded-xl border flex items-center gap-3.5 transition-all">
@@ -172,22 +172,22 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
           <span>Auto-Recovery</span>
-          <span class="font-medium text-emerald-400">Aktif (Cabut Steker = Pulih Otomatis)</span>
+          <span class="font-semibold text-teal-600">Aktif (Cabut Steker = Pulih Otomatis)</span>
         </div>
       </div>
 
       <!-- Kartu Status Relay & Kontrol Manual (Tanpa Tombol Reset) -->
-      <div class="lg:col-span-8 rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col justify-between shadow-lg">
+      <div class="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Relay Stopkontak & Pengaman Otomatis</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Relay Stopkontak & Pengaman Otomatis</span>
             <div class="text-[11px] text-slate-500 mt-0.5 font-mono">
-              Endpoint: /api/stopkontak • terkunci_bahaya: <span id="lock-state-label" class="text-slate-300">false</span>
+              Endpoint: /api/stopkontak • terkunci_bahaya: <span id="lock-state-label" class="text-slate-700 font-semibold">false</span>
             </div>
           </div>
-          <span id="last-update-label" class="text-xs font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/80">
+          <span id="last-update-label" class="text-xs font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
             Update: --:--:--
           </span>
         </div>
@@ -209,7 +209,7 @@
           <!-- Tombol Kontrol ON / OFF (TANPA Tombol Reset) -->
           <div class="md:col-span-5 flex items-center gap-2.5">
             <button id="btn-relay-on" type="button"
-              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-600">
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-600">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
               </svg>
@@ -217,7 +217,7 @@
             </button>
 
             <button id="btn-relay-off" type="button"
-              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 text-white border border-slate-600 disabled:opacity-40 disabled:cursor-not-allowed">
+              class="flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 text-white border border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
@@ -226,9 +226,9 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-2 border-t border-slate-800/80">
-          <span>Aturan Keamanan: Saat <code class="text-red-400 font-mono">AUTO_CUTOFF</code>, listrik tetap terkunci mati hingga steker dicabut.</span>
-          <span id="warning-status-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <span>Aturan Keamanan: Saat <code class="text-red-600 font-mono font-semibold">AUTO_CUTOFF</code>, listrik tetap terkunci mati hingga steker dicabut.</span>
+          <span id="warning-status-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-semibold">
             ⚠️ Peringatan Waspada: Anomali Terdeteksi (Relay Tetap Menyala)
           </span>
         </div>
@@ -238,8 +238,8 @@
     <!-- 2. MONITORING 4 PARAMETER KELISTRIKAN REAL-TIME (TANPA SENSOR SUHU) -->
     <section aria-label="Monitoring 4 Parameter Kelistrikan Real-Time">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
           Monitoring 4 Parameter Kelistrikan Real-Time
         </h2>
         <span class="text-xs text-slate-500">Tanpa Sensor Suhu • Input Fitur KNN: I, V, cos φ</span>
@@ -247,65 +247,65 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Arus -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
-          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>Arus Listrik (I)</span>
-            <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 font-mono">Ampere</span>
+            <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-mono">Ampere</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="val-arus" class="text-3xl font-bold font-mono text-white">0.00</span>
-            <span class="text-sm font-semibold text-slate-400">A</span>
+            <span id="val-arus" class="text-3xl font-bold font-mono text-slate-900">0.00</span>
+            <span class="text-sm font-semibold text-slate-500">A</span>
           </div>
-          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div id="bar-arus" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+          <div class="mt-3 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-arus" class="h-full bg-sky-600 transition-all duration-300" style="width: 0%"></div>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #1 • Batas nominal &lt; 10 A</p>
         </div>
 
         <!-- Tegangan -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
-          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>Tegangan (V)</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-mono">Volt</span>
+            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 font-mono">Volt</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="val-tegangan" class="text-3xl font-bold font-mono text-white">220.0</span>
-            <span class="text-sm font-semibold text-slate-400">V</span>
+            <span id="val-tegangan" class="text-3xl font-bold font-mono text-slate-900">220.0</span>
+            <span class="text-sm font-semibold text-slate-500">V</span>
           </div>
-          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div id="bar-tegangan" class="h-full bg-indigo-500 transition-all duration-300" style="width: 85%"></div>
+          <div class="mt-3 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-tegangan" class="h-full bg-teal-600 transition-all duration-300" style="width: 85%"></div>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #2 • Nominal PLN 220 V</p>
         </div>
 
         <!-- Daya Aktif -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
-          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>Daya Aktif (P)</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Watt</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-mono">Watt</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="val-daya" class="text-3xl font-bold font-mono text-white">0.0</span>
-            <span class="text-sm font-semibold text-slate-400">W</span>
+            <span id="val-daya" class="text-3xl font-bold font-mono text-slate-900">0.0</span>
+            <span class="text-sm font-semibold text-slate-500">W</span>
           </div>
-          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div class="mt-3 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="bar-daya" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">Daya Nyata = V × I × cos φ</p>
         </div>
 
         <!-- Faktor Daya -->
-        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg relative overflow-hidden">
-          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm relative overflow-hidden">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>Faktor Daya (cos φ)</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono">PF</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">PF</span>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
-            <span id="val-pf" class="text-3xl font-bold font-mono text-white">1.00</span>
-            <span class="text-sm font-semibold text-slate-400">cos φ</span>
+            <span id="val-pf" class="text-3xl font-bold font-mono text-slate-900">1.00</span>
+            <span class="text-sm font-semibold text-slate-500">cos φ</span>
           </div>
-          <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div id="bar-pf" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+          <div class="mt-3 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="bar-pf" class="h-full bg-emerald-600 transition-all duration-300" style="width: 100%"></div>
           </div>
           <p class="text-[11px] text-slate-500 mt-2">Fitur Input KNN #3 • Ideal 0.85 – 1.00</p>
         </div>
@@ -315,16 +315,16 @@
     <!-- 3. MESIN UTAMA: KLASIFIKASI KNN, SKOR RISIKO KEBAKARAN, & GRAFIK REAL-TIME -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Kartu Evaluasi Model KNN & Risiko Kebakaran -->
-      <div class="lg:col-span-5 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg flex flex-col justify-between space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Evaluasi Model KNN & Risiko Kebakaran</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Euclidean Distance + Min-Max Scaling (I, V, PF)</p>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Evaluasi Model KNN & Risiko Kebakaran</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Euclidean Distance + Min-Max Scaling (I, V, PF)</p>
           </div>
           <div class="flex items-center gap-2">
-            <label for="select-k" class="text-xs font-semibold text-slate-300">Nilai K:</label>
+            <label for="select-k" class="text-xs font-semibold text-slate-600">Nilai K:</label>
             <select id="select-k"
-              class="bg-slate-800 border border-slate-700 text-white text-xs font-mono font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              class="bg-slate-50 border border-slate-300 text-slate-900 text-xs font-mono font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="3">K = 3</option>
               <option value="5" selected>K = 5</option>
               <option value="7">K = 7</option>
@@ -336,7 +336,7 @@
         <div id="knn-class-box" class="p-4 rounded-xl border transition-all">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider opacity-80">Kelas Prediksi KNN</span>
-            <span id="knn-lock-badge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-red-950/70 text-red-200 border border-red-400/40">
+            <span id="knn-lock-badge" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white border border-red-700">
               Terkunci Saat Kejadian
             </span>
           </div>
@@ -345,12 +345,12 @@
         </div>
 
         <!-- Skor Risiko Kebakaran (0% - 100%) -->
-        <div class="bg-slate-950/60 rounded-xl p-4 border border-slate-800">
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Skor Risiko Kebakaran</span>
-            <span id="knn-risk-score" class="text-2xl font-extrabold font-mono text-emerald-400">0%</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Skor Risiko Kebakaran</span>
+            <span id="knn-risk-score" class="text-2xl font-extrabold font-mono text-emerald-600">0%</span>
           </div>
-          <div class="h-3 w-full bg-slate-800 rounded-full overflow-hidden p-0.5">
+          <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden p-0.5">
             <div id="knn-risk-bar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width: 4%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1.5">
@@ -362,40 +362,40 @@
 
         <!-- Detail Metrik KNN -->
         <div class="grid grid-cols-3 gap-3">
-          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div class="text-[11px] text-slate-400">Keyakinan (Confidence)</div>
-            <div id="knn-confidence" class="text-lg font-bold font-mono text-sky-400 mt-0.5">100%</div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Keyakinan (Confidence)</div>
+            <div id="knn-confidence" class="text-lg font-bold font-mono text-sky-600 mt-0.5">100%</div>
           </div>
-          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div class="text-[11px] text-slate-400">Jarak Tetangga Terdekat</div>
-            <div id="knn-nearest-dist" class="text-lg font-bold font-mono text-indigo-400 mt-0.5">0.000</div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Jarak Tetangga Terdekat</div>
+            <div id="knn-nearest-dist" class="text-lg font-bold font-mono text-teal-600 mt-0.5">0.000</div>
           </div>
-          <div class="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div class="text-[11px] text-slate-400">Total Sampel Latih</div>
-            <div id="knn-sample-count" class="text-lg font-bold font-mono text-emerald-400 mt-0.5">0</div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-[11px] text-slate-500">Total Sampel Latih</div>
+            <div id="knn-sample-count" class="text-lg font-bold font-mono text-emerald-600 mt-0.5">0</div>
           </div>
         </div>
 
         <!-- Ringkasan Voting K Tetangga -->
-        <div class="text-xs text-slate-400 bg-slate-800/40 rounded-xl px-3.5 py-2.5 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <span>Distribusi Voting K-Tetangga:</span>
-          <span id="knn-vote-breakdown" class="font-mono text-slate-200">Normal: 5 | Waspada: 0 | Bahaya: 0</span>
+          <span id="knn-vote-breakdown" class="font-mono font-semibold text-slate-800">Normal: 5 | Waspada: 0 | Bahaya: 0</span>
         </div>
       </div>
 
       <!-- Grafik Real-Time (Chart.js: Arus & Tegangan) -->
-      <div class="lg:col-span-7 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg flex flex-col">
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Grafik Real-Time Arus (A) & Tegangan (V)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Pemantauan fluktuasi beban dan penurunan tegangan (voltage drop) secara langsung</p>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Grafik Real-Time Arus (A) & Tegangan (V)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pemantauan fluktuasi beban dan penurunan tegangan (voltage drop) secara langsung</p>
           </div>
           <div class="flex items-center gap-3 text-xs">
-            <span class="flex items-center gap-1.5 text-sky-400 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Arus (A)
+            <span class="flex items-center gap-1.5 text-sky-700 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Arus (A)
             </span>
-            <span class="flex items-center gap-1.5 text-indigo-400 font-medium">
-              <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Tegangan (V)
+            <span class="flex items-center gap-1.5 text-teal-700 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span> Tegangan (V)
             </span>
           </div>
         </div>
@@ -408,89 +408,89 @@
     <!-- 4. PANEL SIMULASI PENGUJIAN INTERAKTIF & FORM ONLINE LEARNING -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Panel Simulasi Pengujian Interaktif -->
-      <div class="lg:col-span-6 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div class="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Panel Simulasi Pengujian Interaktif</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Untuk demonstrasi pengujian sidang skripsi & validasi auto-recovery</p>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Panel Simulasi Pengujian Interaktif</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Untuk demonstrasi pengujian sidang skripsi & validasi auto-recovery</p>
           </div>
-          <span id="sim-lock-hint" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+          <span id="sim-lock-hint" class="text-[11px] px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-medium">
             Siap Uji
           </span>
         </div>
 
         <!-- Toggle Sensor IR (Colok / Cabut Steker) -->
-        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-bold text-white">Simulasi Sensor IR (Colok / Cabut Steker)</div>
-            <div class="text-xs text-slate-400 mt-0.5">
-              Saat kondisi <span class="text-red-400 font-semibold">AUTO_CUTOFF</span>, klik tombol ini untuk mencabut steker dan lihat pemulihan otomatis ke <span class="text-emerald-400 font-semibold">ON</span>.
+            <div class="text-xs font-bold text-slate-900">Simulasi Sensor IR (Colok / Cabut Steker)</div>
+            <div class="text-xs text-slate-600 mt-0.5">
+              Saat kondisi <span class="text-red-600 font-semibold">AUTO_CUTOFF</span>, klik tombol ini untuk mencabut steker dan lihat pemulihan otomatis ke <span class="text-emerald-600 font-semibold">ON</span>.
             </div>
           </div>
           <button id="btn-sim-ir-toggle" type="button"
-            class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow">
+            class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow-sm">
             Cabut Steker (IR = false)
           </button>
         </div>
 
         <!-- 3 Tombol Simulasi Beban -->
         <div>
-          <div class="text-xs font-semibold text-slate-300 mb-2.5">Skenario Uji Beban Listrik:</div>
+          <div class="text-xs font-semibold text-slate-700 mb-2.5">Skenario Uji Beban Listrik:</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button id="btn-sim-normal" type="button"
-              class="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition-all">
-              <div class="text-xs font-bold text-emerald-300">1. Beban Normal</div>
-              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈220V • I≈2.5A • PF≈0.95</div>
+              class="p-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left transition-all">
+              <div class="text-xs font-bold text-emerald-800">1. Beban Normal</div>
+              <div class="text-[11px] text-slate-600 mt-1 font-mono">V≈220V • I≈2.5A • PF≈0.95</div>
             </button>
 
             <button id="btn-sim-waspada" type="button"
-              class="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-left transition-all">
-              <div class="text-xs font-bold text-amber-300">2. Steker Longgar [Waspada]</div>
-              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈194V • I≈5.4A • PF≈0.67</div>
+              class="p-3 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-left transition-all">
+              <div class="text-xs font-bold text-amber-800">2. Steker Longgar [Waspada]</div>
+              <div class="text-[11px] text-slate-600 mt-1 font-mono">V≈194V • I≈5.4A • PF≈0.67</div>
             </button>
 
             <button id="btn-sim-bahaya" type="button"
-              class="p-3 rounded-xl border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-left transition-all">
-              <div class="text-xs font-bold text-red-300">3. Overload / Arc Fault [Bahaya]</div>
-              <div class="text-[11px] text-slate-400 mt-1 font-mono">V≈181V • I≈13.6A • PF≈0.47</div>
+              class="p-3 rounded-xl border border-red-300 bg-red-50 hover:bg-red-100 text-left transition-all">
+              <div class="text-xs font-bold text-red-800">3. Overload / Arc Fault [Bahaya]</div>
+              <div class="text-[11px] text-slate-600 mt-1 font-mono">V≈181V • I≈13.6A • PF≈0.47</div>
             </button>
           </div>
         </div>
       </div>
 
       <!-- Form Online Learning (localStorage) -->
-      <div class="lg:col-span-6 rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div class="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Online Learning Dataset KNN</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Tambahkan sampel latih baru (tersimpan permanen di <code class="font-mono text-sky-400">localStorage</code>)</p>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Online Learning Dataset KNN</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tambahkan sampel latih baru (tersimpan permanen di <code class="font-mono text-sky-600 font-semibold">localStorage</code>)</p>
           </div>
           <button id="btn-reset-dataset" type="button"
-            class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+            class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-medium transition-colors">
             Reset Dataset Default
           </button>
         </div>
 
         <form id="form-online-learning" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
-            <label for="ol-arus" class="block text-[11px] font-semibold text-slate-400 mb-1">Arus (A)</label>
+            <label for="ol-arus" class="block text-[11px] font-semibold text-slate-600 mb-1">Arus (A)</label>
             <input id="ol-arus" type="number" step="0.01" min="0" max="50" required placeholder="cth: 12.5"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
-            <label for="ol-tegangan" class="block text-[11px] font-semibold text-slate-400 mb-1">Tegangan (V)</label>
+            <label for="ol-tegangan" class="block text-[11px] font-semibold text-slate-600 mb-1">Tegangan (V)</label>
             <input id="ol-tegangan" type="number" step="0.1" min="0" max="300" required placeholder="cth: 188.0"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
-            <label for="ol-pf" class="block text-[11px] font-semibold text-slate-400 mb-1">Faktor Daya (PF)</label>
+            <label for="ol-pf" class="block text-[11px] font-semibold text-slate-600 mb-1">Faktor Daya (PF)</label>
             <input id="ol-pf" type="number" step="0.01" min="0" max="1" required placeholder="cth: 0.52"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
           <div>
-            <label for="ol-label" class="block text-[11px] font-semibold text-slate-400 mb-1">Label Kelas</label>
+            <label for="ol-label" class="block text-[11px] font-semibold text-slate-600 mb-1">Label Kelas</label>
             <select id="ol-label"
-              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="Normal">Normal (Aman)</option>
               <option value="Waspada">Waspada</option>
               <option value="Bahaya Kebakaran">Bahaya Kebakaran</option>
@@ -498,11 +498,11 @@
           </div>
           <div class="col-span-2 sm:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
             <button type="button" id="btn-fill-current"
-              class="text-xs text-sky-400 hover:text-sky-300 underline underline-offset-2">
+              class="text-xs font-medium text-sky-600 hover:text-sky-700 underline underline-offset-2">
               Isi dari pembacaan sensor saat ini
             </button>
             <button type="submit"
-              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors shadow">
+              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors shadow-sm">
               + Simpan Sampel ke Dataset KNN
             </button>
           </div>
@@ -511,21 +511,21 @@
     </section>
 
     <!-- 5. TABEL LOG RIWAYAT ANOMALI, AUTO CUT-OFF, & AUTO-RECOVERY + EXPORT CSV -->
-    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-lg space-y-4">
+    <section class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-bold text-white uppercase tracking-wider">
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">
             Log Riwayat Anomali, Auto Cut-Off, & Auto-Recovery
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Rekam jejak kejadian sistem untuk lampiran hasil pengujian Bab 4 skripsi</p>
+          <p class="text-xs text-slate-500 mt-0.5">Rekam jejak kejadian sistem untuk lampiran hasil pengujian Bab 4 skripsi</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="btn-clear-logs" type="button"
-            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors">
             Bersihkan Log
           </button>
           <button id="btn-export-csv" type="button"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow transition-colors">
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white flex items-center gap-1.5 shadow-sm transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -534,10 +534,10 @@
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-xl border border-slate-800">
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-slate-950/80 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <tr class="bg-slate-100 text-slate-600 uppercase tracking-wider border-b border-slate-200">
               <th class="py-3 px-3.5 font-semibold">Timestamp</th>
               <th class="py-3 px-3.5 font-semibold">Sensor IR</th>
               <th class="py-3 px-3.5 font-semibold">Arus (A)</th>
@@ -548,7 +548,7 @@
               <th class="py-3 px-3.5 font-semibold">Tindakan Sistem</th>
             </tr>
           </thead>
-          <tbody id="log-table-body" class="divide-y divide-slate-800/80 bg-slate-900/50">
+          <tbody id="log-table-body" class="divide-y divide-slate-200 bg-white">
             <tr>
               <td colspan="8" class="py-6 text-center text-slate-500">Belum ada riwayat anomali atau perpindahan status.</td>
             </tr>
@@ -560,13 +560,13 @@
     <!-- ===================================================================== -->
     <!-- FITUR PENDUKUNG MONITORING (PANEL BAWAH - EKSTRAPOLASI & KALKULASI BIAYA) -->
     <!-- ===================================================================== -->
-    <section aria-label="Panel Pendukung Monitoring" class="pt-4 border-t border-slate-800/90">
+    <section aria-label="Panel Pendukung Monitoring" class="pt-4 border-t border-slate-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+          <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded bg-slate-200 text-slate-700">
             Panel Pendukung Monitoring
           </span>
-          <h2 class="text-base font-bold text-slate-200 mt-1">
+          <h2 class="text-base font-bold text-slate-900 mt-1">
             Estimasi Biaya Listrik & Proyeksi Tren Daya
           </h2>
         </div>
@@ -575,31 +575,31 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Estimasi Biaya Listrik (Rupiah) -->
-        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-white">Estimasi Biaya Listrik (Rupiah)</h3>
-              <p class="text-xs text-slate-400">Kalkulasi beban aktif harian & proyeksi tagihan bulanan</p>
+              <h3 class="text-sm font-bold text-slate-900">Estimasi Biaya Listrik (Rupiah)</h3>
+              <p class="text-xs text-slate-500">Kalkulasi beban aktif harian & proyeksi tagihan bulanan</p>
             </div>
             <div class="flex items-center gap-2">
-              <label for="input-tarif-pln" class="text-xs text-slate-400">Tarif PLN (Rp/kWh):</label>
+              <label for="input-tarif-pln" class="text-xs text-slate-600 font-medium">Tarif PLN (Rp/kWh):</label>
               <input id="input-tarif-pln" type="number" min="100" step="1" value="1445"
-                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                class="w-24 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Estimasi Energi / Hari</div>
-              <div id="est-kwh-hari" class="text-xl font-bold font-mono text-sky-400 mt-1">0.00 kWh</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Estimasi Energi / Hari</div>
+              <div id="est-kwh-hari" class="text-xl font-bold font-mono text-sky-600 mt-1">0.00 kWh</div>
             </div>
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Estimasi Energi / Bulan</div>
-              <div id="est-kwh-bulan" class="text-xl font-bold font-mono text-indigo-400 mt-1">0.00 kWh</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Estimasi Energi / Bulan</div>
+              <div id="est-kwh-bulan" class="text-xl font-bold font-mono text-teal-600 mt-1">0.00 kWh</div>
             </div>
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Estimasi Tagihan / Bulan</div>
-              <div id="est-biaya-bulan" class="text-xl font-bold font-mono text-emerald-400 mt-1">Rp 0</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Estimasi Tagihan / Bulan</div>
+              <div id="est-biaya-bulan" class="text-xl font-bold font-mono text-emerald-600 mt-1">Rp 0</div>
             </div>
           </div>
           <p class="text-[11px] text-slate-500">
@@ -608,39 +608,39 @@
         </div>
 
         <!-- Proyeksi Tren Daya (Ekstrapolasi Sederhana) -->
-        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-bold text-white">Proyeksi Tren Daya (Ekstrapolasi Sederhana)</h3>
-              <p class="text-xs text-slate-400">Berdasarkan rata-rata laju perubahan daya terakhir</p>
+              <h3 class="text-sm font-bold text-slate-900">Proyeksi Tren Daya (Ekstrapolasi Sederhana)</h3>
+              <p class="text-xs text-slate-500">Berdasarkan rata-rata laju perubahan daya terakhir</p>
             </div>
             <div class="flex items-center gap-2">
-              <label for="input-batas-daya" class="text-xs text-slate-400">Batas Aman (W):</label>
+              <label for="input-batas-daya" class="text-xs text-slate-600 font-medium">Batas Aman (W):</label>
               <input id="input-batas-daya" type="number" min="100" step="50" value="2200"
-                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-mono text-white text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                class="w-24 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Proyeksi +5 Menit</div>
-              <div id="trend-5m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
-              <div id="trend-5m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Proyeksi +5 Menit</div>
+              <div id="trend-5m" class="text-xl font-bold font-mono text-slate-900 mt-1">0 W</div>
+              <div id="trend-5m-status" class="text-[10px] font-semibold mt-1 text-emerald-600">Dalam Batas Aman</div>
             </div>
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Proyeksi +15 Menit</div>
-              <div id="trend-15m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
-              <div id="trend-15m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Proyeksi +15 Menit</div>
+              <div id="trend-15m" class="text-xl font-bold font-mono text-slate-900 mt-1">0 W</div>
+              <div id="trend-15m-status" class="text-[10px] font-semibold mt-1 text-emerald-600">Dalam Batas Aman</div>
             </div>
-            <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
-              <div class="text-[11px] text-slate-400">Proyeksi +30 Menit</div>
-              <div id="trend-30m" class="text-xl font-bold font-mono text-white mt-1">0 W</div>
-              <div id="trend-30m-status" class="text-[10px] font-semibold mt-1 text-emerald-400">Dalam Batas Aman</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              <div class="text-[11px] text-slate-500">Proyeksi +30 Menit</div>
+              <div id="trend-30m" class="text-xl font-bold font-mono text-slate-900 mt-1">0 W</div>
+              <div id="trend-30m-status" class="text-[10px] font-semibold mt-1 text-emerald-600">Dalam Batas Aman</div>
             </div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-500">
-            <span>Laju Perubahan Daya: <span id="trend-rate" class="font-mono text-slate-300">0.0 W/menit</span></span>
-            <span>Batas Aman Referensi: <span id="trend-limit-display" class="font-mono text-slate-300">2200 W</span></span>
+            <span>Laju Perubahan Daya: <span id="trend-rate" class="font-mono font-semibold text-slate-700">0.0 W/menit</span></span>
+            <span>Batas Aman Referensi: <span id="trend-limit-display" class="font-mono font-semibold text-slate-700">2200 W</span></span>
           </div>
         </div>
       </div>
@@ -649,36 +649,36 @@
   </main>
 
   <!-- Modal Konfigurasi Web Server Lokal ESP32 -->
-  <div id="esp-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Koneksi Web Server Lokal ESP32</h3>
-        <button id="btn-close-esp-modal" type="button" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+  <div id="esp-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Koneksi Web Server Lokal ESP32</h3>
+        <button id="btn-close-esp-modal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
       </div>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Hubungkan dashboard langsung ke IP lokal ESP32 di jaringan WiFi yang sama (atau simpan <code class="font-mono text-sky-400">index.html</code> di LittleFS/SPIFFS ESP32 lalu kosongkan URL agar memakai origin yang sama).
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Hubungkan dashboard langsung ke IP lokal ESP32 di jaringan WiFi yang sama (atau simpan <code class="font-mono text-sky-600 font-semibold">index.html</code> di LittleFS/SPIFFS ESP32 lalu kosongkan URL agar memakai origin yang sama).
       </p>
-      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 space-y-1">
-        <div class="text-sky-400 font-semibold">Kontrak Endpoint ESP32:</div>
-        <div>• GET &nbsp;<span class="text-emerald-400">/api/stopkontak</span> → JSON data sensor &amp; relay</div>
-        <div>• POST <span class="text-amber-400">/api/stopkontak</span> → update status_relay / terkunci_bahaya</div>
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] font-mono text-slate-700 space-y-1">
+        <div class="text-sky-700 font-semibold">Kontrak Endpoint ESP32:</div>
+        <div>• GET &nbsp;<span class="text-emerald-700 font-semibold">/api/stopkontak</span> → JSON data sensor &amp; relay</div>
+        <div>• POST <span class="text-amber-700 font-semibold">/api/stopkontak</span> → update status_relay / terkunci_bahaya</div>
       </div>
       <form id="form-esp-config" class="space-y-3 text-xs">
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Alamat Base URL ESP32</label>
-          <input id="esp-base-url" type="text" placeholder="http://192.168.4.1 (atau kosongkan jika di-host di ESP32)"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+          <label class="block text-slate-700 font-semibold mb-1">Alamat Base URL ESP32</label>
+          <input id="esp-base-url" type="text" placeholder="http://192.168.1.xx (lihat Serial Monitor ESP32)"
+            class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Interval Polling (ms)</label>
+          <label class="block text-slate-700 font-semibold mb-1">Interval Polling (ms)</label>
           <input id="esp-poll-ms" type="number" min="300" max="10000" step="100" value="1000"
-            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
+            class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-esp-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
+          <button type="button" id="btn-cancel-esp-modal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             Batal
           </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold shadow-sm">
             Simpan &amp; Hubungkan
           </button>
         </div>
@@ -1255,17 +1255,17 @@
         valEl.textContent = `${watts} W`;
 
         if (watts > limit) {
-          valEl.className = 'text-xl font-bold font-mono text-red-400 mt-1';
+          valEl.className = 'text-xl font-bold font-mono text-red-600 mt-1';
           stEl.textContent = `Melebihi Batas (${limit} W)`;
-          stEl.className = 'text-[10px] font-semibold mt-1 text-red-400';
+          stEl.className = 'text-[10px] font-semibold mt-1 text-red-600';
         } else if (watts > limit * 0.8) {
-          valEl.className = 'text-xl font-bold font-mono text-amber-400 mt-1';
+          valEl.className = 'text-xl font-bold font-mono text-amber-600 mt-1';
           stEl.textContent = 'Mendekati Batas Aman';
-          stEl.className = 'text-[10px] font-semibold mt-1 text-amber-400';
+          stEl.className = 'text-[10px] font-semibold mt-1 text-amber-600';
         } else {
-          valEl.className = 'text-xl font-bold font-mono text-white mt-1';
+          valEl.className = 'text-xl font-bold font-mono text-slate-900 mt-1';
           stEl.textContent = 'Dalam Batas Aman';
-          stEl.className = 'text-[10px] font-semibold mt-1 text-emerald-400';
+          stEl.className = 'text-[10px] font-semibold mt-1 text-emerald-600';
         }
       }
 
@@ -1283,8 +1283,8 @@
             {
               label: 'Arus (A)',
               data: [],
-              borderColor: '#38bdf8',
-              backgroundColor: 'rgba(56, 189, 248, 0.12)',
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.12)',
               borderWidth: 2.5,
               tension: 0.32,
               fill: true,
@@ -1294,8 +1294,8 @@
             {
               label: 'Tegangan (V)',
               data: [],
-              borderColor: '#818cf8',
-              backgroundColor: 'rgba(129, 140, 248, 0.08)',
+              borderColor: '#0d9488',
+              backgroundColor: 'rgba(13, 148, 136, 0.08)',
               borderWidth: 2.5,
               tension: 0.32,
               fill: false,
@@ -1312,26 +1312,26 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
+              backgroundColor: '#ffffff',
+              borderColor: '#cbd5e1',
               borderWidth: 1,
-              titleColor: '#f8fafc',
-              bodyColor: '#cbd5e1'
+              titleColor: '#0f172a',
+              bodyColor: '#334155'
             }
           },
           scales: {
             x: {
-              grid: { color: 'rgba(148, 163, 184, 0.08)' },
-              ticks: { color: '#94a3b8', font: { size: 10 } }
+              grid: { color: 'rgba(148, 163, 184, 0.22)' },
+              ticks: { color: '#475569', font: { size: 10 } }
             },
             yArus: {
               type: 'linear',
               position: 'left',
               min: 0,
               suggestedMax: 18,
-              grid: { color: 'rgba(148, 163, 184, 0.08)' },
-              ticks: { color: '#38bdf8', font: { size: 11 } },
-              title: { display: true, text: 'Arus (A)', color: '#38bdf8', font: { size: 11 } }
+              grid: { color: 'rgba(148, 163, 184, 0.22)' },
+              ticks: { color: '#0284c7', font: { size: 11 } },
+              title: { display: true, text: 'Arus (A)', color: '#0284c7', font: { size: 11 } }
             },
             yTegangan: {
               type: 'linear',
@@ -1339,8 +1339,8 @@
               min: 150,
               max: 250,
               grid: { drawOnChartArea: false },
-              ticks: { color: '#818cf8', font: { size: 11 } },
-              title: { display: true, text: 'Tegangan (V)', color: '#818cf8', font: { size: 11 } }
+              ticks: { color: '#0d9488', font: { size: 11 } },
+              title: { display: true, text: 'Tegangan (V)', color: '#0d9488', font: { size: 11 } }
             }
           }
         }
@@ -1372,8 +1372,8 @@
           'Update: ' + new Date().toLocaleTimeString('id-ID', { hour12: false });
         document.getElementById('lock-state-label').textContent = String(s.terkunci_bahaya);
         document.getElementById('lock-state-label').className = s.terkunci_bahaya
-          ? 'text-red-400 font-bold'
-          : 'text-emerald-400';
+          ? 'text-red-600 font-bold'
+          : 'text-emerald-600 font-semibold';
 
         // Banner Darurat
         const isEmergency = s.status_relay === 'AUTO_CUTOFF' && s.steker_tercolok;
@@ -1387,19 +1387,19 @@
         const simIrBtn = document.getElementById('btn-sim-ir-toggle');
 
         if (s.steker_tercolok) {
-          irBox.className = 'my-4 p-4 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-200 flex items-center gap-3.5 transition-all';
-          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-sky-500/20 text-sky-400';
+          irBox.className = 'my-4 p-4 rounded-xl border border-sky-200 bg-sky-50 text-sky-900 flex items-center gap-3.5 transition-all';
+          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-sky-100 text-sky-700';
           irText.textContent = 'STEKER TERCOLOK';
           irSub.textContent = 'Sensor IR mendeteksi perangkat terhubung.';
           simIrBtn.textContent = 'Cabut Steker (IR = false)';
-          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-amber-600 hover:bg-amber-500 text-white shadow';
+          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-amber-600 hover:bg-amber-500 text-white shadow-sm';
         } else {
-          irBox.className = 'my-4 p-4 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 flex items-center gap-3.5 transition-all';
-          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-slate-700 text-slate-400';
+          irBox.className = 'my-4 p-4 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 flex items-center gap-3.5 transition-all';
+          irIcon.className = 'p-2.5 rounded-lg shrink-0 bg-slate-200 text-slate-500';
           irText.textContent = 'STEKER DICABUT / KOSONG';
           irSub.textContent = 'Tidak ada steker terpasang pada stopkontak.';
           simIrBtn.textContent = 'Colokkan Steker (IR = true)';
-          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow';
+          simIrBtn.className = 'shrink-0 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-sky-600 hover:bg-sky-500 text-white shadow-sm';
         }
 
         // Status Relay Stopkontak
@@ -1411,22 +1411,22 @@
         const btnOff = document.getElementById('btn-relay-off');
 
         if (s.status_relay === 'AUTO_CUTOFF') {
-          relayBox.className = 'md:col-span-7 p-4 rounded-xl border-2 border-red-400 text-white flex items-center gap-3.5 animate-danger-blink';
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border-2 border-red-500 text-white flex items-center gap-3.5 animate-danger-blink';
           relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-white';
           relayText.textContent = 'AUTO CUT-OFF & TERKUNCI (BAHAYA KEBAKARAN)';
           relaySub.textContent = 'Aliran listrik diputus paksa. Cabut steker untuk memulihkan sistem.';
           btnOn.disabled = s.steker_tercolok; // Wajib disabled selama steker masih tercolok!
           btnOff.disabled = true;
         } else if (s.status_relay === 'ON') {
-          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 flex items-center gap-3.5 transition-all';
-          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-emerald-400 shadow-[0_0_12px_#34d399]';
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-center gap-3.5 transition-all';
+          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-emerald-500 shadow-[0_0_10px_#10b981]';
           relayText.textContent = 'AKTIF / ON (SIAP DIGUNAKAN)';
           relaySub.textContent = 'Aliran listrik menyala normal.';
           btnOn.disabled = true;
           btnOff.disabled = false;
         } else {
-          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 flex items-center gap-3.5 transition-all';
-          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-slate-500';
+          relayBox.className = 'md:col-span-7 p-4 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 flex items-center gap-3.5 transition-all';
+          relayDot.className = 'w-4 h-4 rounded-full shrink-0 bg-slate-400';
           relayText.textContent = 'MATI MANUAL / OFF';
           relaySub.textContent = 'Dimatikan secara manual melalui tombol dashboard web.';
           btnOn.disabled = false;
@@ -1441,10 +1441,10 @@
         const simHint = document.getElementById('sim-lock-hint');
         if (s.status_relay === 'AUTO_CUTOFF' && s.steker_tercolok) {
           simHint.textContent = 'Terkunci — Klik "Cabut Steker" untuk Auto-Recovery';
-          simHint.className = 'text-[11px] px-2.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-semibold';
+          simHint.className = 'text-[11px] px-2.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 font-semibold';
         } else {
           simHint.textContent = 'Siap Uji';
-          simHint.className = 'text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+          simHint.className = 'text-[11px] px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 font-medium';
         }
 
         // 4 Kartu Parameter Kelistrikan
@@ -1467,15 +1467,15 @@
         knnLockBadge.classList.toggle('hidden', !(s.status_relay === 'AUTO_CUTOFF' && s.terkunci_bahaya));
 
         if (knn.predictedClass === 'Bahaya Kebakaran') {
-          knnBox.className = 'p-4 rounded-xl border border-red-500/50 bg-red-500/15 text-red-100 transition-all';
+          knnBox.className = 'p-4 rounded-xl border border-red-300 bg-red-50 text-red-900 transition-all';
           knnName.textContent = 'Bahaya Kebakaran (Overload / Arc Fault)';
           knnDesc.textContent = 'Lonjakan arus ekstrem / anomali parah terdeteksi. Sistem memicu AUTO_CUTOFF.';
         } else if (knn.predictedClass === 'Waspada') {
-          knnBox.className = 'p-4 rounded-xl border border-amber-500/50 bg-amber-500/15 text-amber-100 transition-all';
+          knnBox.className = 'p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 transition-all';
           knnName.textContent = 'Waspada (Anomali / Steker Longgar)';
           knnDesc.textContent = 'Terjadi voltage drop atau fluktuasi arus/PF. Peringatan aktif tanpa memutus listrik.';
         } else {
-          knnBox.className = 'p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 transition-all';
+          knnBox.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 transition-all';
           knnName.textContent = 'Normal (Aman)';
           knnDesc.textContent = 'Parameter listrik stabil, relay tetap menyala.';
         }
@@ -1487,13 +1487,13 @@
         riskBar.style.width = `${Math.max(3, knn.riskScore)}%`;
 
         if (knn.riskScore >= 65) {
-          riskEl.className = 'text-2xl font-extrabold font-mono text-red-400';
+          riskEl.className = 'text-2xl font-extrabold font-mono text-red-600';
           riskBar.className = 'h-full rounded-full transition-all duration-300 bg-red-500';
         } else if (knn.riskScore >= 30) {
-          riskEl.className = 'text-2xl font-extrabold font-mono text-amber-400';
+          riskEl.className = 'text-2xl font-extrabold font-mono text-amber-600';
           riskBar.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
         } else {
-          riskEl.className = 'text-2xl font-extrabold font-mono text-emerald-400';
+          riskEl.className = 'text-2xl font-extrabold font-mono text-emerald-600';
           riskBar.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
         }
 
@@ -1573,31 +1573,31 @@
 
         tbody.innerHTML = state.logs
           .map((row) => {
-            let badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
             if (row.hasilKnn === 'Bahaya Kebakaran') {
-              badgeClass = 'bg-red-500/20 text-red-300 border-red-500/40';
+              badgeClass = 'bg-red-50 text-red-700 border-red-200';
             } else if (row.hasilKnn === 'Waspada') {
-              badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+              badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
             }
 
             return `
-              <tr class="hover:bg-slate-800/40 transition-colors">
-                <td class="py-2.5 px-3.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-2.5 px-3.5 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
                 <td class="py-2.5 px-3.5 whitespace-nowrap">
                   <span class="px-2 py-0.5 rounded text-[11px] font-semibold ${
                     row.sensorIR === 'STEKER TERCOLOK'
-                      ? 'bg-sky-500/15 text-sky-300'
-                      : 'bg-slate-700 text-slate-300'
+                      ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                      : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }">${escapeHtml(row.sensorIR)}</span>
                 </td>
-                <td class="py-2.5 px-3.5 font-mono text-sky-300">${escapeHtml(row.arus)}</td>
-                <td class="py-2.5 px-3.5 font-mono text-indigo-300">${escapeHtml(row.tegangan)}</td>
-                <td class="py-2.5 px-3.5 font-mono text-emerald-300">${escapeHtml(row.pf)}</td>
+                <td class="py-2.5 px-3.5 font-mono font-semibold text-sky-700">${escapeHtml(row.arus)}</td>
+                <td class="py-2.5 px-3.5 font-mono font-semibold text-teal-700">${escapeHtml(row.tegangan)}</td>
+                <td class="py-2.5 px-3.5 font-mono font-semibold text-emerald-700">${escapeHtml(row.pf)}</td>
                 <td class="py-2.5 px-3.5 whitespace-nowrap">
                   <span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${badgeClass}">${escapeHtml(row.hasilKnn)}</span>
                 </td>
-                <td class="py-2.5 px-3.5 font-mono font-bold text-white">${escapeHtml(row.skorRisiko)}</td>
-                <td class="py-2.5 px-3.5 text-slate-200">${escapeHtml(row.tindakan)}</td>
+                <td class="py-2.5 px-3.5 font-mono font-bold text-slate-900">${escapeHtml(row.skorRisiko)}</td>
+                <td class="py-2.5 px-3.5 text-slate-700">${escapeHtml(row.tindakan)}</td>
               </tr>
             `;
           })
@@ -1681,11 +1681,11 @@
         const badge = document.getElementById('connection-badge');
         badge.textContent = text;
         if (state.mode === 'SIMULATION') {
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
         } else if (ok) {
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         } else {
-          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-300 border border-red-500/30';
+          badge.className = 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200';
         }
       }
 
@@ -1708,16 +1708,16 @@
       btnModeSim.addEventListener('click', () => {
         state.mode = 'SIMULATION';
         disconnectLocalServer();
-        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
-        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow-sm';
+        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
         updateConnectionBadge(true, 'Simulasi Offline Aktif');
         runSimulationStep();
       });
 
       btnModeLive.addEventListener('click', () => {
         state.mode = 'LOCAL_SERVER';
-        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
-        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
+        btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-teal-600 text-white shadow-sm';
+        btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
         connectLocalServer();
       });
 
