@@ -16,10 +16,6 @@
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 
-  <!-- Firebase Realtime Database SDK (Compat v10 CDN untuk kemudahan hosting statis GitHub Pages) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
@@ -91,7 +87,7 @@
         </div>
       </div>
 
-      <!-- Mode Switch & Firebase Config Button -->
+      <!-- Mode Switch & Pengaturan Web Server Lokal ESP32 -->
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
           <button id="btn-mode-sim" type="button"
@@ -100,17 +96,16 @@
           </button>
           <button id="btn-mode-live" type="button"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white">
-            Mode Live Firebase
+            Mode Live ESP32 (Web Server Lokal)
           </button>
         </div>
 
-        <button id="btn-open-fb-modal" type="button" title="Pengaturan Firebase Config"
+        <button id="btn-open-esp-modal" type="button" title="Pengaturan IP Web Server Lokal ESP32"
           class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center gap-1.5 transition-colors">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
           </svg>
-          <span>Firebase Config</span>
+          <span>IP ESP32 Lokal</span>
         </button>
 
         <button id="btn-mute-alarm" type="button"
@@ -189,7 +184,7 @@
           <div>
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Relay Stopkontak & Pengaman Otomatis</span>
             <div class="text-[11px] text-slate-500 mt-0.5 font-mono">
-              Node: /stopkontak • terkunci_bahaya: <span id="lock-state-label" class="text-slate-300">false</span>
+              Endpoint: /api/stopkontak • terkunci_bahaya: <span id="lock-state-label" class="text-slate-300">false</span>
             </div>
           </div>
           <span id="last-update-label" class="text-xs font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/80">
@@ -653,45 +648,38 @@
 
   </main>
 
-  <!-- Modal Konfigurasi Firebase -->
-  <div id="fb-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- Modal Konfigurasi Web Server Lokal ESP32 -->
+  <div id="esp-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">Konfigurasi Firebase Realtime Database</h3>
-        <button id="btn-close-fb-modal" type="button" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+        <h3 class="text-base font-bold text-white">Koneksi Web Server Lokal ESP32</h3>
+        <button id="btn-close-esp-modal" type="button" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Anda dapat mengisi konfigurasi langsung di objek <code class="font-mono text-sky-400">firebaseConfig</code> pada kode <code class="font-mono">index.html</code>, atau tempelkan parameter proyek Firebase Anda di bawah ini (disimpan ke <code class="font-mono">localStorage</code>). Node target: <code class="font-mono text-emerald-400">/stopkontak</code>.
+        Hubungkan dashboard langsung ke IP lokal ESP32 di jaringan WiFi yang sama (atau simpan <code class="font-mono text-sky-400">index.html</code> di LittleFS/SPIFFS ESP32 lalu kosongkan URL agar memakai origin yang sama).
       </p>
-      <form id="form-fb-config" class="space-y-3 text-xs">
+      <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-[11px] font-mono text-slate-300 space-y-1">
+        <div class="text-sky-400 font-semibold">Kontrak Endpoint ESP32:</div>
+        <div>• GET &nbsp;<span class="text-emerald-400">/api/stopkontak</span> → JSON data sensor &amp; relay</div>
+        <div>• POST <span class="text-amber-400">/api/stopkontak</span> → update status_relay / terkunci_bahaya</div>
+      </div>
+      <form id="form-esp-config" class="space-y-3 text-xs">
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Database URL (databaseURL)</label>
-          <input id="fb-databaseURL" type="text" placeholder="https://nama-proyek-default-rtdb.firebaseio.com"
+          <label class="block text-slate-300 font-semibold mb-1">Alamat Base URL ESP32</label>
+          <input id="esp-base-url" type="text" placeholder="http://192.168.4.1 (atau kosongkan jika di-host di ESP32)"
             class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">API Key (apiKey)</label>
-            <input id="fb-apiKey" type="text" placeholder="AIzaSy..."
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">Project ID (projectId)</label>
-            <input id="fb-projectId" type="text" placeholder="smart-socket-knn"
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
-          </div>
-        </div>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1">Auth Domain (authDomain)</label>
-          <input id="fb-authDomain" type="text" placeholder="smart-socket-knn.firebaseapp.com"
+          <label class="block text-slate-300 font-semibold mb-1">Interval Polling (ms)</label>
+          <input id="esp-poll-ms" type="number" min="300" max="10000" step="100" value="1000"
             class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-white" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-fb-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
+          <button type="button" id="btn-cancel-esp-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold">
             Batal
           </button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
-            Simpan & Hubungkan
+            Simpan &amp; Hubungkan
           </button>
         </div>
       </form>
@@ -699,28 +687,25 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT ES6: FIREBASE, KNN ENGINE, AUTO CUT-OFF / RECOVERY, UI     -->
+  <!-- JAVASCRIPT ES6: WEB SERVER LOKAL ESP32, KNN ENGINE, AUTO CUT-OFF, UI  -->
   <!-- ===================================================================== -->
   <script>
     (() => {
       'use strict';
 
       // =====================================================================
-      // 1. KONFIGURASI FIREBASE REALTIME DATABASE (ISI SESUAI PROYEK ANDA)
+      // 1. KONFIGURASI WEB SERVER LOKAL ESP32 (HTTP REST API)
       // =====================================================================
-      const defaultFirebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-        databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT_ID.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
+      const defaultEspConfig = {
+        // Kosongkan ("") jika index.html disimpan di LittleFS/SPIFFS ESP32,
+        // atau isi IP lokal ESP32 misalnya "http://192.168.4.1" / "http://192.168.1.50"
+        baseUrl: "http://192.168.4.1",
+        pollIntervalMs: 1000
       };
 
       const STORAGE_KEYS = {
         DATASET: 'smart_socket_knn_dataset_v1',
-        FB_CONFIG: 'smart_socket_fb_config_v1',
+        ESP_CONFIG: 'smart_socket_esp_config_v1',
         LOGS: 'smart_socket_event_logs_v1'
       };
 
@@ -768,13 +753,13 @@
       // 3. STATE APLIKASI
       // =====================================================================
       const state = {
-        mode: 'SIMULATION', // 'SIMULATION' | 'FIREBASE'
+        mode: 'SIMULATION', // 'SIMULATION' | 'LOCAL_SERVER'
         kValue: 5,
         alarmMuted: false,
         dataset: loadDataset(),
         logs: loadLogs(),
 
-        // Struktur persis node tunggal /stopkontak
+        // Struktur persis endpoint /api/stopkontak
         stopkontak: {
           tegangan: 220.4,
           arus: 2.45,
@@ -797,10 +782,10 @@
         // Riwayat daya untuk Ekstrapolasi Tren Daya
         powerHistory: [], // { ts: number, daya: number }
 
-        // Firebase instances
-        fbApp: null,
-        fbRef: null,
-        fbListenerActive: false
+        // Web Server Lokal ESP32 polling state
+        espPollTimer: null,
+        espFetching: false,
+        espErrorShown: false
       };
 
       // =====================================================================
@@ -997,8 +982,8 @@
             'Auto-Recovery: Steker dicabut, kunci dilepas & Relay otomatis ON'
           );
 
-          if (state.mode === 'FIREBASE') {
-            pushRelayStateToFirebase({
+          if (state.mode === 'LOCAL_SERVER') {
+            pushRelayStateToLocalServer({
               terkunci_bahaya: false,
               status_relay: 'ON'
             });
@@ -1040,8 +1025,8 @@
                 evalPF
               );
 
-              if (state.mode === 'FIREBASE') {
-                pushRelayStateToFirebase({
+              if (state.mode === 'LOCAL_SERVER') {
+                pushRelayStateToLocalServer({
                   terkunci_bahaya: true,
                   status_relay: 'AUTO_CUTOFF'
                 });
@@ -1109,95 +1094,106 @@
       }
 
       // =====================================================================
-      // 8. INTEGRASI FIREBASE REALTIME DATABASE (/stopkontak)
+      // 8. INTEGRASI WEB SERVER LOKAL ESP32 (/api/stopkontak)
       // =====================================================================
-      function getEffectiveFirebaseConfig() {
+      function getEffectiveEspConfig() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEYS.FB_CONFIG);
+          const saved = localStorage.getItem(STORAGE_KEYS.ESP_CONFIG);
           if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && parsed.databaseURL && !parsed.databaseURL.includes('YOUR_PROJECT_ID')) {
-              return { ...defaultFirebaseConfig, ...parsed };
+            if (parsed && typeof parsed.baseUrl === 'string') {
+              return {
+                baseUrl: parsed.baseUrl.replace(/\/+$/, ''),
+                pollIntervalMs: Math.max(300, parseInt(parsed.pollIntervalMs, 10) || 1000)
+              };
             }
           }
         } catch (_) {}
-        return defaultFirebaseConfig;
+        return { ...defaultEspConfig };
       }
 
-      function isFirebaseConfigValid(cfg) {
-        return (
-          cfg &&
-          cfg.databaseURL &&
-          !cfg.databaseURL.includes('YOUR_PROJECT_ID') &&
-          cfg.apiKey &&
-          !cfg.apiKey.includes('YOUR_API_KEY')
-        );
+      function getEspEndpointUrl() {
+        const cfg = getEffectiveEspConfig();
+        const origin = cfg.baseUrl || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+        return `${origin}/api/stopkontak`;
       }
 
-      function connectFirebase() {
-        const cfg = getEffectiveFirebaseConfig();
-        if (!isFirebaseConfigValid(cfg)) {
-          showToast('Konfigurasi Firebase belum diisi! Buka "Firebase Config" atau isi firebaseConfig di kode.', 'warning');
-          updateConnectionBadge(false, 'Firebase Belum Dikonfigurasi');
-          return;
-        }
+      async function pollEspLocalServer() {
+        if (state.mode !== 'LOCAL_SERVER' || state.espFetching) return;
+        state.espFetching = true;
+        const endpoint = getEspEndpointUrl();
 
         try {
-          if (!firebase.apps.length) {
-            state.fbApp = firebase.initializeApp(cfg);
-          } else {
-            state.fbApp = firebase.app();
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 2500);
+          const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
           }
-          state.fbRef = firebase.database().ref('/stopkontak');
 
-          updateConnectionBadge(true, 'Menghubungkan ke /stopkontak...');
+          const data = await response.json();
+          state.espErrorShown = false;
+          updateConnectionBadge(true, `ESP32 Lokal Terhubung (${endpoint})`);
 
-          state.fbRef.on('value', (snapshot) => {
-            if (state.mode !== 'FIREBASE') return;
-            const data = snapshot.val();
-            if (!data) {
-              updateConnectionBadge(true, 'Live Firebase (/stopkontak kosong)');
-              return;
-            }
+          // Sinkronisasi struktur field persis dari Web Server ESP32
+          state.stopkontak = {
+            tegangan: parseFloat(data.tegangan ?? 0),
+            arus: parseFloat(data.arus ?? 0),
+            daya: parseFloat(data.daya ?? 0),
+            pf: parseFloat(data.pf ?? 1),
+            steker_tercolok: Boolean(data.steker_tercolok),
+            terkunci_bahaya: Boolean(data.terkunci_bahaya),
+            status_relay: String(data.status_relay || 'OFF')
+          };
 
-            updateConnectionBadge(true, 'Live Firebase Terhubung (/stopkontak)');
-
-            // Sinkronisasi struktur field persis dari Firebase
-            state.stopkontak = {
-              tegangan: parseFloat(data.tegangan ?? 0),
-              arus: parseFloat(data.arus ?? 0),
-              daya: parseFloat(data.daya ?? 0),
-              pf: parseFloat(data.pf ?? 1),
-              steker_tercolok: Boolean(data.steker_tercolok),
-              terkunci_bahaya: Boolean(data.terkunci_bahaya),
-              status_relay: String(data.status_relay || 'OFF')
-            };
-
-            evaluateSafetyAndSync();
-          }, (error) => {
-            updateConnectionBadge(false, 'Gagal Koneksi Firebase');
-            showToast('Firebase Error: ' + error.message, 'danger');
-          });
-
-          state.fbListenerActive = true;
+          evaluateSafetyAndSync();
         } catch (err) {
-          updateConnectionBadge(false, 'Error Inisialisasi Firebase');
-          showToast('Gagal menginisialisasi Firebase: ' + err.message, 'danger');
+          updateConnectionBadge(false, 'Menunggu ESP32 Web Server Lokal...');
+          if (!state.espErrorShown) {
+            state.espErrorShown = true;
+            const hint = window.location.protocol === 'https:' && endpoint.startsWith('http://')
+              ? ' Halaman HTTPS memblokir HTTP lokal — buka index.html secara lokal atau host di ESP32.'
+              : ' Pastikan laptop/HP satu WiFi dengan ESP32 dan IP benar.';
+            showToast(`Gagal membaca ${endpoint} (${err.message}).${hint}`, 'warning');
+          }
+        } finally {
+          state.espFetching = false;
         }
       }
 
-      function disconnectFirebase() {
-        if (state.fbRef && state.fbListenerActive) {
-          state.fbRef.off();
-          state.fbListenerActive = false;
+      function connectLocalServer() {
+        disconnectLocalServer();
+        state.espErrorShown = false;
+        const cfg = getEffectiveEspConfig();
+        updateConnectionBadge(true, `Menghubungkan ke ${getEspEndpointUrl()}...`);
+        pollEspLocalServer();
+        state.espPollTimer = setInterval(pollEspLocalServer, cfg.pollIntervalMs);
+      }
+
+      function disconnectLocalServer() {
+        if (state.espPollTimer) {
+          clearInterval(state.espPollTimer);
+          state.espPollTimer = null;
         }
       }
 
-      function pushRelayStateToFirebase(patch) {
-        if (state.mode !== 'FIREBASE' || !state.fbRef) return;
-        state.fbRef.update(patch).catch((err) => {
-          showToast('Gagal update /stopkontak: ' + err.message, 'danger');
-        });
+      async function pushRelayStateToLocalServer(patch) {
+        if (state.mode !== 'LOCAL_SERVER') return;
+        const endpoint = getEspEndpointUrl();
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+        } catch (err) {
+          showToast(`Gagal mengirim perintah ke ESP32 (${err.message})`, 'danger');
+        }
       }
 
       // =====================================================================
@@ -1705,13 +1701,13 @@
       // =====================================================================
       // 14. EVENT HANDLERS
       // =====================================================================
-      // Switch Mode: Simulasi Offline vs Live Firebase
+      // Switch Mode: Simulasi Offline vs Live ESP32 Web Server Lokal
       const btnModeSim = document.getElementById('btn-mode-sim');
       const btnModeLive = document.getElementById('btn-mode-live');
 
       btnModeSim.addEventListener('click', () => {
         state.mode = 'SIMULATION';
-        disconnectFirebase();
+        disconnectLocalServer();
         btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow';
         btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
         updateConnectionBadge(true, 'Simulasi Offline Aktif');
@@ -1719,10 +1715,10 @@
       });
 
       btnModeLive.addEventListener('click', () => {
-        state.mode = 'FIREBASE';
+        state.mode = 'LOCAL_SERVER';
         btnModeLive.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-emerald-600 text-white shadow';
         btnModeSim.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white';
-        connectFirebase();
+        connectLocalServer();
       });
 
       // Kontrol Relay Manual ON / OFF (Tanpa Tombol Reset)
@@ -1735,8 +1731,8 @@
         s.status_relay = 'ON';
         s.terkunci_bahaya = false;
         addEventLog(state.lastKnn ? state.lastKnn.predictedClass : 'Normal', state.lastKnn ? state.lastKnn.riskScore : 0, 'Relay dinyalakan manual (ON)');
-        if (state.mode === 'FIREBASE') {
-          pushRelayStateToFirebase({ status_relay: 'ON', terkunci_bahaya: false });
+        if (state.mode === 'LOCAL_SERVER') {
+          pushRelayStateToLocalServer({ status_relay: 'ON', terkunci_bahaya: false });
         } else {
           runSimulationStep();
         }
@@ -1749,8 +1745,8 @@
         s.arus = 0;
         s.daya = 0;
         addEventLog(state.lastKnn ? state.lastKnn.predictedClass : 'Normal', 0, 'Relay dimatikan manual (OFF)');
-        if (state.mode === 'FIREBASE') {
-          pushRelayStateToFirebase({ status_relay: 'OFF' });
+        if (state.mode === 'LOCAL_SERVER') {
+          pushRelayStateToLocalServer({ status_relay: 'OFF' });
         } else {
           evaluateSafetyAndSync();
         }
@@ -1779,8 +1775,8 @@
         const s = state.stopkontak;
         s.steker_tercolok = !s.steker_tercolok;
 
-        if (state.mode === 'FIREBASE') {
-          pushRelayStateToFirebase({ steker_tercolok: s.steker_tercolok });
+        if (state.mode === 'LOCAL_SERVER') {
+          pushRelayStateToLocalServer({ steker_tercolok: s.steker_tercolok });
         }
 
         if (state.mode === 'SIMULATION') {
@@ -1874,36 +1870,31 @@
       document.getElementById('input-tarif-pln').addEventListener('input', updateSupportingPanel);
       document.getElementById('input-batas-daya').addEventListener('input', updateSupportingPanel);
 
-      // Modal Firebase Config
-      const fbModal = document.getElementById('fb-modal');
+      // Modal Konfigurasi Web Server Lokal ESP32
+      const espModal = document.getElementById('esp-modal');
       const openModal = () => {
-        const cfg = getEffectiveFirebaseConfig();
-        document.getElementById('fb-databaseURL').value = cfg.databaseURL.includes('YOUR_PROJECT_ID') ? '' : cfg.databaseURL;
-        document.getElementById('fb-apiKey').value = cfg.apiKey.includes('YOUR_API_KEY') ? '' : cfg.apiKey;
-        document.getElementById('fb-projectId').value = cfg.projectId.includes('YOUR_PROJECT_ID') ? '' : cfg.projectId;
-        document.getElementById('fb-authDomain').value = cfg.authDomain.includes('YOUR_PROJECT_ID') ? '' : cfg.authDomain;
-        fbModal.classList.remove('hidden');
+        const cfg = getEffectiveEspConfig();
+        document.getElementById('esp-base-url').value = cfg.baseUrl;
+        document.getElementById('esp-poll-ms').value = cfg.pollIntervalMs;
+        espModal.classList.remove('hidden');
       };
-      const closeModal = () => fbModal.classList.add('hidden');
+      const closeModal = () => espModal.classList.add('hidden');
 
-      document.getElementById('btn-open-fb-modal').addEventListener('click', openModal);
-      document.getElementById('btn-close-fb-modal').addEventListener('click', closeModal);
-      document.getElementById('btn-cancel-fb-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-open-esp-modal').addEventListener('click', openModal);
+      document.getElementById('btn-close-esp-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-esp-modal').addEventListener('click', closeModal);
 
-      document.getElementById('form-fb-config').addEventListener('submit', (e) => {
+      document.getElementById('form-esp-config').addEventListener('submit', (e) => {
         e.preventDefault();
         const cfg = {
-          databaseURL: document.getElementById('fb-databaseURL').value.trim(),
-          apiKey: document.getElementById('fb-apiKey').value.trim(),
-          projectId: document.getElementById('fb-projectId').value.trim(),
-          authDomain: document.getElementById('fb-authDomain').value.trim()
+          baseUrl: document.getElementById('esp-base-url').value.trim().replace(/\/+$/, ''),
+          pollIntervalMs: Math.max(300, parseInt(document.getElementById('esp-poll-ms').value, 10) || 1000)
         };
-        localStorage.setItem(STORAGE_KEYS.FB_CONFIG, JSON.stringify(cfg));
+        localStorage.setItem(STORAGE_KEYS.ESP_CONFIG, JSON.stringify(cfg));
         closeModal();
-        showToast('Konfigurasi Firebase disimpan ke localStorage.', 'success');
-        if (state.mode === 'FIREBASE') {
-          disconnectFirebase();
-          connectFirebase();
+        showToast('Pengaturan Web Server Lokal ESP32 disimpan.', 'success');
+        if (state.mode === 'LOCAL_SERVER') {
+          connectLocalServer();
         }
       });
 
